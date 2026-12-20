@@ -14,6 +14,7 @@ import {
   confirmarDestino,
   describirDestino,
   leerConfirmacion,
+  OPCIONES_TRANSACCION_SEED,
 } from './seed-ambiente';
 
 const RONDAS_BCRYPT = 12;
@@ -336,23 +337,26 @@ export async function ejecutarSeed(
   prisma: PrismaClient,
   credenciales: CredencialesAdmin,
 ): Promise<Contadores> {
-  return prisma.$transaction<Contadores>(async (tx) => {
-    const resumen: Contadores = {};
+  return prisma.$transaction<Contadores>(
+    async (tx) => {
+      const resumen: Contadores = {};
 
-    await asegurarSucursales(tx, resumen);
-    await asegurarVariantes(tx, resumen);
-    const idsRol = await asegurarRoles(tx, resumen);
-    await asegurarPermisos(tx, resumen, idsRol);
-    await asegurarAdmin(
-      tx,
-      resumen,
-      idDe(idsRol, NOMBRE_ROL_ADMIN, 'roles'),
-      credenciales.nombreUsuario,
-      credenciales.password,
-    );
+      await asegurarSucursales(tx, resumen);
+      await asegurarVariantes(tx, resumen);
+      const idsRol = await asegurarRoles(tx, resumen);
+      await asegurarPermisos(tx, resumen, idsRol);
+      await asegurarAdmin(
+        tx,
+        resumen,
+        idDe(idsRol, NOMBRE_ROL_ADMIN, 'roles'),
+        credenciales.nombreUsuario,
+        credenciales.password,
+      );
 
-    return resumen;
-  });
+      return resumen;
+    },
+    OPCIONES_TRANSACCION_SEED,
+  );
 }
 
 // Solo se ejecuta el seed cuando este archivo es el programa principal. Asi las

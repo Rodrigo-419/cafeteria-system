@@ -45,6 +45,15 @@ export const ARGUMENTOS_CONFIRMACION = [
 export const VARIABLE_CONFIRMACION = 'SEED_CONFIRMAR_REMOTO';
 
 /**
+ * Opciones para las transacciones interactivas de los seeds.
+ * Neon agrega latencia de red y el timeout por defecto de Prisma (5 s) se queda corto.
+ */
+export const OPCIONES_TRANSACCION_SEED = {
+  maxWait: 30_000,
+  timeout: 300_000,
+} as const;
+
+/**
  * `true` si el host es local. Un host vacio corresponde al formato de socket
  * unix (`postgresql:///base?host=...`), que tambien es local.
  */

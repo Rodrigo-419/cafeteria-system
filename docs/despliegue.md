@@ -310,6 +310,9 @@ npm run db:seed -- --confirm
 npm run db:seed:demo -- --confirm
 ```
 
+Las transacciones de los seeds usan un timeout de 5 minutos porque la latencia
+hacia Neon supera el valor por defecto de 5 segundos.
+
 Notas:
 
 - `--confirm` va después de `--` para que npm lo reenvíe al script.
