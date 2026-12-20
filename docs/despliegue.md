@@ -220,7 +220,7 @@ entrega.
 En Netlify define `VITE_API_BASE_URL` con la URL **absoluta** del backend:
 
 ```
-VITE_API_BASE_URL=https://cafeteria-backend.onrender.com/api
+VITE_API_BASE_URL=https://<tu-servicio>.onrender.com/api
 ```
 
 En desarrollo se deja `/api` y el proxy de Vite resuelve contra
