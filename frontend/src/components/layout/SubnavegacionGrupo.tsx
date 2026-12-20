@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import { cn } from 'cn'
 import { useAuth } from '@/lib/auth/useAuth'
@@ -16,6 +17,8 @@ import {
  * pestaña actual con `aria-current="page"`.
  */
 export function SubnavegacionGrupo() {
+  const { t } = useTranslation('comun')
+  const { t: tMenu } = useTranslation('menu')
   const { permisos, usuario } = useAuth()
   const { pathname, search } = useLocation()
 
@@ -41,7 +44,7 @@ export function SubnavegacionGrupo() {
 
   return (
     <nav
-      aria-label={`Subnavegación de ${item.label}`}
+      aria-label={t('subnavegacion', { modulo: tMenu(item.clave) })}
       className="mb-6 flex flex-wrap items-center gap-1 border-b border-border pb-2"
     >
       {subpaginas.map((subpagina) => {
@@ -58,7 +61,7 @@ export function SubnavegacionGrupo() {
                 : 'font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground',
             )}
           >
-            {subpagina.label}
+            {tMenu(subpagina.clave)}
           </Link>
         )
       })}

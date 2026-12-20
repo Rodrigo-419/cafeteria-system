@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -46,7 +47,7 @@ export function DataTable<T>({
   data,
   isLoading,
   error,
-  emptyTitle = 'Sin datos',
+  emptyTitle,
   emptyDescription,
   onRetry,
   page = 1,
@@ -57,6 +58,7 @@ export function DataTable<T>({
   onFilaClick,
   className,
 }: DataTableProps<T>) {
+  const { t } = useTranslation('comun')
   const totalPages =
     total !== undefined ? Math.max(1, Math.ceil(total / pageSize)) : undefined
   const canPrev = page > 1
@@ -66,7 +68,7 @@ export function DataTable<T>({
   if (error) {
     return (
       <ErrorState
-        title="Error al cargar datos"
+        title={t('errorAlCargar')}
         description={error}
         onRetry={onRetry}
       />
@@ -86,7 +88,12 @@ export function DataTable<T>({
   }
 
   if (data.length === 0) {
-    return <EmptyState title={emptyTitle} description={emptyDescription} />
+    return (
+      <EmptyState
+        title={emptyTitle ?? t('sinDatos')}
+        description={emptyDescription}
+      />
+    )
   }
 
   return (
@@ -127,8 +134,8 @@ export function DataTable<T>({
         <div className="flex items-center justify-end gap-2">
           <div className="text-sm text-muted-foreground">
             {total !== undefined
-              ? `Página ${page} de ${totalPages}`
-              : `Página ${page}`}
+              ? t('paginaDe', { pagina: page, total: totalPages })
+              : t('pagina', { pagina: page })}
           </div>
           <Button
             variant="outline"
@@ -136,7 +143,7 @@ export function DataTable<T>({
             onClick={() => onPageChange?.(page - 1)}
             disabled={!canPrev}
           >
-            <ChevronLeftIcon className="mr-1 size-4" /> Anterior
+            <ChevronLeftIcon className="mr-1 size-4" /> {t('anterior')}
           </Button>
           <Button
             variant="outline"
@@ -144,7 +151,7 @@ export function DataTable<T>({
             onClick={() => onPageChange?.(page + 1)}
             disabled={!canNext}
           >
-            Siguiente <ChevronRightIcon className="ml-1 size-4" />
+            {t('siguiente')} <ChevronRightIcon className="ml-1 size-4" />
           </Button>
         </div>
       )}

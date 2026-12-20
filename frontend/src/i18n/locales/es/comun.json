@@ -1,0 +1,16 @@
+{
+  "botonCancelar": "Cancelar",
+  "botonConfirmar": "Confirmar",
+  "botonGuardar": "Guardar",
+  "botonCerrar": "Cerrar",
+  "botonReintentar": "Reintentar",
+  "sinDatos": "Sin datos",
+  "cargando": "Cargando…",
+  "errorGenerico": "Ocurrió un error",
+  "errorAlCargar": "Error al cargar datos",
+  "pagina": "Página {{pagina}}",
+  "paginaDe": "Página {{pagina}} de {{total}}",
+  "anterior": "Anterior",
+  "siguiente": "Siguiente",
+  "subnavegacion": "Subnavegación de {{modulo}}"
+}

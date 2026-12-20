@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -26,6 +27,7 @@ import {
   type MenuGrupoVisible,
 } from '@/lib/navigation/menu'
 import { SubnavegacionGrupo } from './SubnavegacionGrupo'
+import { SelectorIdioma } from './SelectorIdioma'
 
 function NavegacionPrincipal({
   grupos,
@@ -36,16 +38,19 @@ function NavegacionPrincipal({
   pathname: string
   onNavegar?: () => void
 }) {
+  const { t } = useTranslation('layout')
+  const { t: tMenu } = useTranslation('menu')
+
   return (
     <nav
-      aria-label="Navegación principal"
+      aria-label={t('navegacionPrincipal')}
       className="flex-1 space-y-4 overflow-y-auto p-2"
     >
       {grupos.map((grupo, indice) => (
         <div key={grupo.titulo ?? `grupo-${indice}`} className="space-y-1">
           {grupo.titulo && (
             <p className="px-3 pt-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              {grupo.titulo}
+              {grupo.clave ? tMenu(grupo.clave) : grupo.titulo}
             </p>
           )}
           {grupo.items.map((item) => {
@@ -68,7 +73,7 @@ function NavegacionPrincipal({
                     activo ? 'bg-primary' : 'bg-muted-foreground/40',
                   )}
                 />
-                {item.label}
+                {tMenu(item.clave)}
               </Link>
             )
           })}
@@ -79,16 +84,18 @@ function NavegacionPrincipal({
 }
 
 function MarcaPanel() {
+  const { t } = useTranslation('layout')
   return (
     <div className="flex h-14 items-center border-b px-4">
       <Link to="/" className="text-sm font-semibold">
-        Sistema de Cafetería
+        {t('marca')}
       </Link>
     </div>
   )
 }
 
 export function AppLayout() {
+  const { t } = useTranslation('layout')
   const { usuario, permisos, cerrarSesion } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -123,15 +130,15 @@ export function AppLayout() {
                     variant="ghost"
                     size="icon"
                     className="md:hidden"
-                    aria-label="Abrir menú"
+                    aria-label={t('abrirMenu')}
                   >
                     <MenuIcon className="size-5" />
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="flex flex-col p-0">
-                  <SheetTitle className="sr-only">Menú de navegación</SheetTitle>
+                  <SheetTitle className="sr-only">{t('menuNavegacion')}</SheetTitle>
                   <SheetDescription className="sr-only">
-                    Secciones disponibles según tus permisos.
+                    {t('seccionesDisponibles')}
                   </SheetDescription>
                   <MarcaPanel />
                   <NavegacionPrincipal
@@ -141,28 +148,33 @@ export function AppLayout() {
                   />
                 </SheetContent>
               </Sheet>
-              <span className="text-sm text-muted-foreground">Cafetería</span>
+              <span className="text-sm text-muted-foreground">
+                {t('cafeteria')}
+              </span>
             </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-2">
-                  <span className="max-w-40 truncate">
-                    {usuario?.nombre ?? 'Usuario'}
-                  </span>
-                  {usuario?.rol && (
-                    <Badge variant="secondary">{usuario.rol}</Badge>
-                  )}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Cuenta</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout}>
-                  <LogOutIcon className="mr-2 size-4" />
-                  Cerrar sesión
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="flex items-center gap-2">
+              <SelectorIdioma />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="gap-2">
+                    <span className="max-w-40 truncate">
+                      {usuario?.nombre ?? t('usuario')}
+                    </span>
+                    {usuario?.rol && (
+                      <Badge variant="secondary">{usuario.rol}</Badge>
+                    )}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>{t('cuenta')}</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOutIcon className="mr-2 size-4" />
+                    {t('cerrarSesion')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </header>
           <main className="flex-1 p-4">
             <SubnavegacionGrupo />

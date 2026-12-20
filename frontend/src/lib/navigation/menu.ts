@@ -1,3 +1,4 @@
+import type { ClaveMenu } from '@/i18n/types'
 import type { CodigoPermiso } from '@/lib/permissions/permissions'
 
 /**
@@ -5,7 +6,10 @@ import type { CodigoPermiso } from '@/lib/permissions/permissions'
  * cabecera de las pantallas del grupo (pestañas con enlace a una ruta real).
  */
 export interface MenuSubItemConfig {
+  /** Texto en español; se conserva para las pruebas y las rutas existentes. */
   label: string
+  /** Clave estable para renderizar el texto traducido del menú. */
+  clave: ClaveMenu
   /** Ruta real. Puede llevar query string (p. ej. `/products?vista=carta`). */
   to: string
   permisos?: readonly CodigoPermiso[]
@@ -18,7 +22,10 @@ export interface MenuSubItemConfig {
 }
 
 export interface MenuItemConfig {
+  /** Texto en español; se conserva para las pruebas y las rutas existentes. */
   label: string
+  /** Clave estable para renderizar el texto traducido del menú. */
+  clave: ClaveMenu
   /** Destino estático; si hay subpáginas se resuelve a la primera accesible. */
   to: string
   permisos?: readonly CodigoPermiso[]
@@ -36,6 +43,8 @@ export interface MenuItemConfig {
 export interface MenuGrupoConfig {
   /** Sin título = entrada suelta (Inicio). */
   titulo?: string
+  /** Clave del título traducido; ausente en el grupo sin título. */
+  clave?: ClaveMenu
   items: readonly MenuItemConfig[]
 }
 
@@ -46,6 +55,7 @@ export interface MenuItemVisible extends MenuItemConfig {
 
 export interface MenuGrupoVisible {
   titulo?: string
+  clave?: ClaveMenu
   items: MenuItemVisible[]
 }
 
@@ -73,45 +83,53 @@ const PERMISOS_INVENTARIO_STOCK = [
  */
 export const MENU_GRUPOS: readonly MenuGrupoConfig[] = [
   {
-    items: [{ label: 'Inicio', to: '/' }],
+    items: [{ label: 'Inicio', clave: 'inicio', to: '/' }],
   },
   {
     titulo: 'OPERACIÓN',
+    clave: 'grupoOperacion',
     items: [
       {
         label: 'Ventas',
+        clave: 'ventas',
         to: '/sales',
         modo: 'any',
         permisos: ['ventas.ver', 'ventas.registrar'],
       },
       {
         label: 'Inventario',
+        clave: 'inventario',
         to: '/inventory',
         subpaginas: [
           {
             label: 'Stock',
+            clave: 'stock',
             to: '/inventory',
             modo: 'any',
             permisos: PERMISOS_INVENTARIO_STOCK,
           },
           {
             label: 'Insumos',
+            clave: 'insumos',
             to: '/supplies',
             modo: 'any',
             permisos: ['insumos.ver', 'insumos.catalogo.editar'],
           },
           {
             label: 'Recuentos',
+            clave: 'recuentos',
             to: '/inventory/recuentos',
             permisos: ['inventario.recuento'],
           },
           {
             label: 'Movimientos',
+            clave: 'movimientos',
             to: '/inventory/movimientos',
             permisos: ['inventario.registrar'],
           },
           {
             label: 'Alertas',
+            clave: 'alertas',
             to: '/alerts',
             permisos: ['alertas.ver_resolver'],
           },
@@ -119,16 +137,19 @@ export const MENU_GRUPOS: readonly MenuGrupoConfig[] = [
       },
       {
         label: 'Productos',
+        clave: 'productos',
         to: '/products',
         subpaginas: [
           {
             label: 'Catálogo',
+            clave: 'catalogo',
             to: '/products',
             modo: 'any',
             permisos: PERMISOS_PRODUCTOS,
           },
           {
             label: 'Carta por sucursal',
+            clave: 'cartaPorSucursal',
             to: '/products?vista=carta',
             modo: 'any',
             permisos: PERMISOS_PRODUCTOS,
@@ -137,6 +158,7 @@ export const MENU_GRUPOS: readonly MenuGrupoConfig[] = [
       },
       {
         label: 'Equipos',
+        clave: 'equipos',
         to: '/equipment',
         modo: 'any',
         permisos: ['equipo.ver', 'equipo.registrar_editar'],
@@ -145,29 +167,40 @@ export const MENU_GRUPOS: readonly MenuGrupoConfig[] = [
   },
   {
     titulo: 'PERSONAL',
+    clave: 'grupoPersonal',
     items: [
       {
         label: 'Empleados',
+        clave: 'empleados',
         to: '/employees',
         permisos: ['empleados.crear_editar'],
       },
       {
         label: 'Turnos',
+        clave: 'turnos',
         to: '/shifts',
         subpaginas: [
-          { label: 'Turnos', to: '/shifts', permisos: ['turnos.editar'] },
+          {
+            label: 'Turnos',
+            clave: 'turnos',
+            to: '/shifts',
+            permisos: ['turnos.editar'],
+          },
           {
             label: 'Asignaciones',
+            clave: 'asignaciones',
             to: '/shifts/asignaciones',
             permisos: ['turnos.editar'],
           },
           {
             label: 'Calendario de turnos',
+            clave: 'calendarioTurnos',
             to: '/shifts/calendario',
             permisos: ['turnos.editar'],
           },
           {
             label: 'Calendario por horas',
+            clave: 'calendarioHoras',
             to: '/shifts/calendario-horas',
             permisos: ['turnos.editar'],
           },
@@ -175,6 +208,7 @@ export const MENU_GRUPOS: readonly MenuGrupoConfig[] = [
       },
       {
         label: 'Asistencia',
+        clave: 'asistencia',
         to: '/attendance',
         modo: 'any',
         permisos: [
@@ -185,6 +219,7 @@ export const MENU_GRUPOS: readonly MenuGrupoConfig[] = [
       },
       {
         label: 'Mi horario',
+        clave: 'miHorario',
         to: '/my/schedule',
         requiereSucursal: true,
       },
@@ -192,31 +227,37 @@ export const MENU_GRUPOS: readonly MenuGrupoConfig[] = [
   },
   {
     titulo: 'ADMINISTRACIÓN',
+    clave: 'grupoAdministracion',
     items: [
       {
         label: 'Sucursales',
+        clave: 'sucursales',
         to: '/branches',
         modo: 'any',
         permisos: ['sucursales.ver', 'sucursales.crear_editar'],
       },
       {
         label: 'Usuarios',
+        clave: 'usuarios',
         to: '/users',
         modo: 'any',
         permisos: ['usuarios.crear_editar', 'permisos.asignar'],
       },
       {
         label: 'Reportes',
+        clave: 'reportes',
         to: '/reports',
         permisos: ['reportes.comparativos.ver'],
       },
       {
         label: 'Exportaciones',
+        clave: 'exportaciones',
         to: '/exports',
         permisos: ['usuarios.crear_editar'],
       },
       {
         label: 'Auditoría',
+        clave: 'auditoria',
         to: '/auditoria',
         permisos: ['usuarios.crear_editar'],
       },
@@ -318,6 +359,7 @@ export function filtrarMenuAgrupado(
 ): MenuGrupoVisible[] {
   return MENU_GRUPOS.map((grupo) => ({
     titulo: grupo.titulo,
+    clave: grupo.clave,
     items: grupo.items
       .filter((item) => puedeVerItem(item, permisos, sucursalId))
       .map((item) => resolverItem(item, permisos, sucursalId)),

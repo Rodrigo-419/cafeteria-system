@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { Navigate, useLocation } from 'react-router-dom'
 import { CoffeeIcon, EyeIcon, EyeOffIcon } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { SelectorIdioma } from '@/components/layout/SelectorIdioma'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -45,21 +48,18 @@ function rutaSolicitada(state: unknown): string | null {
   return null
 }
 
-function mensajeDeError(error: unknown): string {
+function mensajeDeError(error: unknown, t: TFunction<'auth'>): string {
   if (error instanceof ApiError) {
     switch (error.status) {
       case 401:
-        return 'Usuario o contraseña incorrectos.'
+        return t('errorCredenciales')
       case 403:
-        return 'Tu cuenta está bloqueada. Contacta al administrador.'
+        return t('cuentaBloqueada')
       case 429: {
-        // El servidor ya responde en español indicando cuántos segundos hay
-        // que esperar; se prefiere ese texto y solo se usa el genérico si no
-        // viene ningún mensaje.
+        // El servidor ya responde indicando cuántos segundos hay que esperar;
+        // se prefiere ese texto y solo se usa el genérico si no viene ninguno.
         const delServidor = error.mensajes.join(' ').trim()
-        return delServidor.length > 0
-          ? delServidor
-          : 'Demasiados intentos. Espera un momento e inténtalo de nuevo.'
+        return delServidor.length > 0 ? delServidor : t('demasiadosIntentos')
       }
       default:
         return error.mensajes.join(' ')
@@ -68,10 +68,11 @@ function mensajeDeError(error: unknown): string {
   if (error instanceof ErrorServidorDespertando) {
     return MENSAJE_ARRANQUE_EN_FRIO
   }
-  return 'No se pudo conectar con el servidor. Inténtalo de nuevo.'
+  return t('sinConexion')
 }
 
 export function LoginPage() {
+  const { t } = useTranslation('auth')
   const {
     autenticado,
     usuario,
@@ -103,7 +104,7 @@ export function LoginPage() {
     try {
       await iniciarSesion(valores.nombreUsuario, valores.password)
     } catch (error) {
-      setErrorEnvio(mensajeDeError(error))
+      setErrorEnvio(mensajeDeError(error, t))
     }
   })
 
@@ -120,34 +121,33 @@ export function LoginPage() {
               <CoffeeIcon className="size-5" />
             </span>
             <div className="space-y-1">
-              <Badge variant="secondary">Portal administrativo interno</Badge>
-              <CardTitle className="text-xl">Iniciar sesión</CardTitle>
+              <Badge variant="secondary">{t('etiqueta')}</Badge>
+              <CardTitle className="text-xl">{t('titulo')}</CardTitle>
             </div>
+            <SelectorIdioma />
           </div>
-          <CardDescription>
-            Accede al sistema de cafetería con tu usuario y contraseña.
-          </CardDescription>
+          <CardDescription>{t('descripcion')}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           {motivoSalida === 'expirada' && (
             <Alert variant="destructive">
-              <AlertTitle>Sesión expirada</AlertTitle>
+              <AlertTitle>{t('sesionExpiradaTitulo')}</AlertTitle>
               <AlertDescription>
-                Tu sesión venció. Inicia sesión de nuevo.
+                {t('sesionExpiradaDescripcion')}
               </AlertDescription>
             </Alert>
           )}
 
           {despertando && (
             <Alert>
-              <AlertTitle>Un momento</AlertTitle>
+              <AlertTitle>{t('unMomento')}</AlertTitle>
               <AlertDescription>{MENSAJE_ARRANQUE_EN_FRIO}</AlertDescription>
             </Alert>
           )}
 
           {errorEnvio !== null && (
             <Alert variant="destructive">
-              <AlertTitle>No se pudo iniciar sesión</AlertTitle>
+              <AlertTitle>{t('falloInicio')}</AlertTitle>
               <AlertDescription>{errorEnvio}</AlertDescription>
             </Alert>
           )}
@@ -159,7 +159,7 @@ export function LoginPage() {
                 name="nombreUsuario"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Usuario</FormLabel>
+                    <FormLabel>{t('usuario')}</FormLabel>
                     <FormControl>
                       <Input
                         type="text"
@@ -177,7 +177,7 @@ export function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Contraseña</FormLabel>
+                    <FormLabel>{t('contrasena')}</FormLabel>
                     <div className="relative">
                       <FormControl>
                         <Input
@@ -194,8 +194,8 @@ export function LoginPage() {
                         className="absolute top-0.5 right-0.5"
                         aria-label={
                           mostrarContrasena
-                            ? 'Ocultar contraseña'
-                            : 'Mostrar contraseña'
+                            ? t('ocultarContrasena')
+                            : t('mostrarContrasena')
                         }
                         onClick={() => setMostrarContrasena((valor) => !valor)}
                       >
@@ -207,13 +207,13 @@ export function LoginPage() {
                 )}
               />
               <Button type="submit" className="w-full" disabled={enviando}>
-                {enviando ? 'Ingresando…' : 'Ingresar'}
+                {enviando ? t('ingresando') : t('ingresar')}
               </Button>
             </form>
           </Form>
 
           <p className="text-center text-xs text-muted-foreground">
-            Acceso restringido al personal autorizado.
+            {t('accesoRestringido')}
           </p>
         </CardContent>
       </Card>

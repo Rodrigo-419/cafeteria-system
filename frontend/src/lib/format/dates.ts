@@ -2,14 +2,15 @@
 //
 // El backend devuelve instantes en ISO/UTC, pero el negocio maneja el dia en
 // America/Lima. Todo se formatea explicitamente en esa zona para no depender de
-// la del navegador.
-export const ZONA_HORARIA = 'America/Lima'
+// la del navegador. El idioma activo solo cambia la configuracion regional de
+// presentacion (es-PE / en-US), nunca la zona horaria.
+import { localeParaFormato } from '@/i18n/formatos'
 
-const LOCALE = 'es-PE'
+export const ZONA_HORARIA = 'America/Lima'
 
 /** Fecha y hora ("10 oct 2026, 14:30"). */
 export function formatearFechaHora(iso: string | Date): string {
-  return new Intl.DateTimeFormat(LOCALE, {
+  return new Intl.DateTimeFormat(localeParaFormato(), {
     timeZone: ZONA_HORARIA,
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -18,7 +19,7 @@ export function formatearFechaHora(iso: string | Date): string {
 
 /** Solo la fecha ("10 oct 2026"). */
 export function formatearFecha(iso: string | Date): string {
-  return new Intl.DateTimeFormat(LOCALE, {
+  return new Intl.DateTimeFormat(localeParaFormato(), {
     timeZone: ZONA_HORARIA,
     dateStyle: 'medium',
   }).format(aFecha(iso))
@@ -26,7 +27,7 @@ export function formatearFecha(iso: string | Date): string {
 
 /** Solo la hora ("14:30"). */
 export function formatearHora(iso: string | Date): string {
-  return new Intl.DateTimeFormat(LOCALE, {
+  return new Intl.DateTimeFormat(localeParaFormato(), {
     timeZone: ZONA_HORARIA,
     timeStyle: 'short',
   }).format(aFecha(iso))
@@ -40,7 +41,7 @@ export function formatearHora(iso: string | Date): string {
  * anterior.
  */
 export function formatearDiaLocal(iso: string): string {
-  return new Intl.DateTimeFormat(LOCALE, {
+  return new Intl.DateTimeFormat(localeParaFormato(), {
     timeZone: 'UTC',
     dateStyle: 'medium',
   }).format(new Date(`${iso.slice(0, 10)}T12:00:00.000Z`))

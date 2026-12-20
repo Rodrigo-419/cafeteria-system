@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest'
+import authEn from './locales/en/auth.json'
+import comunEn from './locales/en/comun.json'
+import layoutEn from './locales/en/layout.json'
+import menuEn from './locales/en/menu.json'
+import authEs from './locales/es/auth.json'
+import comunEs from './locales/es/comun.json'
+import layoutEs from './locales/es/layout.json'
+import menuEs from './locales/es/menu.json'
+
+type Catalogo = Record<string, unknown>
+
+function claves(catalogo: Catalogo, prefijo = ''): string[] {
+  return Object.entries(catalogo)
+    .flatMap(([clave, valor]) => {
+      const ruta = prefijo === '' ? clave : `${prefijo}.${clave}`
+      return typeof valor === 'object' && valor !== null
+        ? claves(valor as Catalogo, ruta)
+        : [ruta]
+    })
+    .sort()
+}
+
+function valores(catalogo: Catalogo): string[] {
+  return Object.values(catalogo).flatMap((valor) =>
+    typeof valor === 'object' && valor !== null
+      ? valores(valor as Catalogo)
+      : [String(valor)],
+  )
+}
+
+const pares = [
+  ['comun', comunEs, comunEn],
+  ['menu', menuEs, menuEn],
+  ['auth', authEs, authEn],
+  ['layout', layoutEs, layoutEn],
+] as const
+
+for (const [espacio, es, en] of pares) {
+  describe(`paridad del espacio ${espacio}`, () => {
+    it('tiene exactamente las mismas claves', () => {
+      expect(claves(en)).toEqual(claves(es))
+    })
+
+    it('no tiene valores vacíos', () => {
+      for (const catalogo of [es, en]) {
+        expect(
+          valores(catalogo).filter((valor) => valor.trim() === ''),
+        ).toEqual([])
+      }
+    })
+  })
+}

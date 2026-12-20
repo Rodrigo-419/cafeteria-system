@@ -16,6 +16,7 @@ de documentos.
 | [Referencia de la API](referencia-api.md) | `docs/referencia-api.md` | Todas las rutas, su permiso, su alcance y los códigos de respuesta más comunes. |
 | [Decisiones de diseño](architecture/decisiones-de-diseno.md) | `docs/architecture/decisiones-de-diseno.md` | Documento vivo con las reglas de negocio por módulo (tablas), supuestos a confirmar y mejoras futuras. |
 | [Estrategia de pruebas](estrategia-de-pruebas.md) | `docs/estrategia-de-pruebas.md` | Estrategia de pruebas, cifras actuales, cómo ejecutarlas y qué cubre cada suite. |
+| [Internacionalización](i18n.md) | `docs/i18n.md` | Espacios de nombres, claves tipadas, plurales, idioma inicial y selector del frontend. |
 | [Hoja de ruta — Fase 2](hoja-de-ruta-fase-2.md) | `docs/hoja-de-ruta-fase-2.md` | Mejoras previstas para la Fase 2, ordenadas por prioridad (alta, media y baja), a partir de las limitaciones conocidas y mejoras futuras. |
 | [Modelo de datos (DBML)](database/modelo.dbml) | `docs/database/modelo.dbml` | Esquema fuente en lenguaje DBML, del que se genera `backend/prisma/schema.prisma`. |
 

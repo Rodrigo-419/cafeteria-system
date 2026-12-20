@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest'
-import { afterAll, afterEach, beforeAll } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest'
+import i18n from '@/i18n'
 import {
   reiniciarAsistenciaPrueba,
   reiniciarAuditoriaPrueba,
@@ -43,6 +44,12 @@ if (typeof URL.revokeObjectURL !== 'function') {
 }
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+
+// Todas las suites existentes comprueban textos en español: se fija el idioma
+// antes de cada prueba aunque una prueba anterior lo haya cambiado.
+beforeEach(async () => {
+  await i18n.changeLanguage('es')
+})
 
 afterEach(() => {
   server.resetHandlers()

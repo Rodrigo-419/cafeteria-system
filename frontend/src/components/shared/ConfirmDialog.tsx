@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,14 +35,15 @@ export function ConfirmDialog({
   title,
   description,
   children,
-  confirmText = 'Confirmar',
-  cancelText = 'Cancelar',
+  confirmText,
+  cancelText,
   destructive,
   loading,
   confirmDisabled,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation('comun')
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -54,7 +56,7 @@ export function ConfirmDialog({
         {children && <div className="py-1">{children}</div>}
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onCancel} disabled={loading}>
-            {cancelText}
+            {cancelText ?? t('botonCancelar')}
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={(evento) => {
@@ -70,7 +72,7 @@ export function ConfirmDialog({
                 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
             )}
           >
-            {confirmText}
+            {confirmText ?? t('botonConfirmar')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -1,3 +1,5 @@
+// Sin textos fijos: título y descripción los aporta cada pantalla. Se traducirán
+// con el módulo correspondiente en la siguiente fase (no son transversales).
 interface PageHeaderProps {
   title: string
   description?: string

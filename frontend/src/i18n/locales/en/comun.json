@@ -1,0 +1,16 @@
+{
+  "botonCancelar": "Cancel",
+  "botonConfirmar": "Confirm",
+  "botonGuardar": "Save",
+  "botonCerrar": "Close",
+  "botonReintentar": "Retry",
+  "sinDatos": "No data",
+  "cargando": "Loading…",
+  "errorGenerico": "Something went wrong",
+  "errorAlCargar": "Error loading data",
+  "pagina": "Page {{pagina}}",
+  "paginaDe": "Page {{pagina}} of {{total}}",
+  "anterior": "Previous",
+  "siguiente": "Next",
+  "subnavegacion": "{{modulo}} subnavigation"
+}

@@ -4,6 +4,7 @@
 // En el frontend NUNCA se opera con `number` en coma flotante para dinero:
 // todo se convierte a centimos enteros, que se suman/restan sin errores de
 // redondeo, y solo se formatea al mostrarlo.
+import { localeParaFormato } from '@/i18n/formatos'
 
 /** Convierte un monto ("12.50", "12,50", 12.5) a centimos enteros. */
 export function aCentimos(valor: string | number): number {
@@ -19,12 +20,20 @@ export function aCentimos(valor: string | number): number {
   return signo * (enteros * 100 + Number(decimales))
 }
 
-/** Formatea centimos enteros como moneda peruana ("S/ 12.50"). */
+/**
+ * Formatea centimos enteros como moneda peruana ("S/ 12.50").
+ *
+ * `en-US` presenta PEN como codigo; se sustituye la parte de moneda por "S/"
+ * para que el simbolo y el espaciado sean identicos en ambos idiomas.
+ */
 export function formatearMoneda(centimos: number): string {
-  return new Intl.NumberFormat('es-PE', {
+  return new Intl.NumberFormat(localeParaFormato(), {
     style: 'currency',
     currency: 'PEN',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(centimos / 100)
+  })
+    .formatToParts(centimos / 100)
+    .map((parte) => (parte.type === 'currency' ? 'S/' : parte.value))
+    .join('')
 }

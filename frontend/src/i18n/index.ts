@@ -1,0 +1,51 @@
+import i18n from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import authEn from './locales/en/auth.json'
+import comunEn from './locales/en/comun.json'
+import layoutEn from './locales/en/layout.json'
+import menuEn from './locales/en/menu.json'
+import authEs from './locales/es/auth.json'
+import comunEs from './locales/es/comun.json'
+import layoutEs from './locales/es/layout.json'
+import menuEs from './locales/es/menu.json'
+
+export const IDIOMAS = ['es', 'en'] as const
+export type Idioma = (typeof IDIOMAS)[number]
+
+export const CLAVE_ALMACENAMIENTO_IDIOMA = 'idioma'
+
+function idiomaInicial(): Idioma {
+  const guardado = localStorage.getItem(CLAVE_ALMACENAMIENTO_IDIOMA)
+  return guardado === 'en' ? 'en' : 'es'
+}
+
+const idioma = idiomaInicial()
+
+if (typeof document !== 'undefined') {
+  document.documentElement.lang = idioma
+}
+
+void i18n.use(initReactI18next).init({
+  resources: {
+    es: { comun: comunEs, menu: menuEs, auth: authEs, layout: layoutEs },
+    en: { comun: comunEn, menu: menuEn, auth: authEn, layout: layoutEn },
+  },
+  lng: idioma,
+  fallbackLng: 'es',
+  defaultNS: 'comun',
+  interpolation: { escapeValue: false },
+  returnNull: false,
+  // Recursos empaquetados: la inicialización termina antes del primer render.
+  initAsync: false,
+})
+
+/** Guarda la preferencia, actualiza el idioma del documento y cambia las traducciones. */
+export function cambiarIdioma(idiomaNuevo: Idioma): void {
+  localStorage.setItem(CLAVE_ALMACENAMIENTO_IDIOMA, idiomaNuevo)
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = idiomaNuevo
+  }
+  void i18n.changeLanguage(idiomaNuevo)
+}
+
+export default i18n
