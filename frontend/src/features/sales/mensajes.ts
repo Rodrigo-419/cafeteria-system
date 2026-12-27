@@ -2,12 +2,12 @@
 //
 // El backend responde con mensajes precisos (sin acentos y con el léxico del
 // dominio). Aquí se prioriza el mensaje del servidor cuando aporta detalle y, si
-// no, se cae a un texto por código HTTP pensado para el mostrador.
+// no, se cae a un texto por código HTTP pensado para el mostrador. Los textos
+// generados en el frontend se traducen al renderizar; los del servidor no.
+import type { TFunction } from 'i18next'
 import { ApiError } from '@/lib/api/errors'
 
 export type ContextoVentas = 'carta' | 'registrar' | 'listar' | 'anular'
-
-const GENERICO = 'No se pudo conectar con el servidor. Inténtalo de nuevo.'
 
 function textoDelServidor(error: ApiError): string | null {
   const mensaje = error.mensajes.join(' ').trim()
@@ -18,9 +18,11 @@ function textoDelServidor(error: ApiError): string | null {
 export function mensajeDeError(
   error: unknown,
   contexto: ContextoVentas,
+  t: TFunction<'ventas'>,
+  tComun: TFunction<'comun'>,
 ): string {
   if (!(error instanceof ApiError)) {
-    return GENERICO
+    return tComun('sinConexion')
   }
 
   const delServidor = textoDelServidor(error)
@@ -28,43 +30,40 @@ export function mensajeDeError(
   switch (error.status) {
     case 400:
       if (contexto === 'anular') {
-        return delServidor ?? 'El motivo de la anulación no es válido.'
+        return delServidor ?? t('errorMotivoInvalido')
       }
       if (contexto === 'registrar') {
-        return delServidor ?? 'La venta no cumple las reglas del sistema.'
+        return delServidor ?? t('errorVentaReglas')
       }
-      return delServidor ?? 'La solicitud no es válida.'
+      return delServidor ?? t('errorSolicitudInvalida')
     case 403:
       if (contexto === 'registrar') {
-        return (
-          delServidor ??
-          'No puedes registrar ventas: no tienes una sucursal asignada.'
-        )
+        return delServidor ?? t('errorSinSucursalRegistrar')
       }
       if (contexto === 'anular') {
-        return delServidor ?? 'No puedes anular esta venta.'
+        return delServidor ?? t('errorNoPuedesAnular')
       }
       if (contexto === 'carta') {
-        return delServidor ?? 'No tienes permiso para ver la carta.'
+        return delServidor ?? t('errorNoPermisoCarta')
       }
-      return delServidor ?? 'No tienes permiso para ver las ventas.'
+      return delServidor ?? t('errorNoPermisoVentas')
     case 404:
       if (contexto === 'registrar') {
-        return 'Una de las ofertas ya no está en la carta de tu sucursal.'
+        return t('errorOfertaNoCarta')
       }
       if (contexto === 'carta') {
-        return 'No se encontró la carta de la sucursal.'
+        return t('errorCartaNoEncontrada')
       }
-      return 'La venta no existe o no está dentro de tu alcance.'
+      return t('errorVentaNoExiste')
     case 409:
       if (contexto === 'registrar') {
-        return 'Una de las ofertas está inactiva. Quítala del carrito e inténtalo de nuevo.'
+        return t('errorOfertaInactiva')
       }
       if (/mismo d[ií]a/i.test(delServidor ?? '')) {
-        return 'Solo se pueden anular ventas del mismo día.'
+        return t('errorSoloMismoDia')
       }
-      return delServidor ?? 'La venta ya fue anulada.'
+      return delServidor ?? t('errorVentaYaAnulada')
     default:
-      return delServidor ?? `Error ${error.status}`
+      return delServidor ?? t('errorEstado', { status: error.status })
   }
 }

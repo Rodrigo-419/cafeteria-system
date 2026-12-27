@@ -12,5 +12,20 @@
   "paginaDe": "Page {{pagina}} of {{total}}",
   "anterior": "Previous",
   "siguiente": "Next",
-  "subnavegacion": "{{modulo}} subnavigation"
+  "subnavegacion": "{{modulo}} subnavigation",
+  "sinConexion": "Could not connect to the server. Please try again.",
+  "botonVer": "View",
+  "botonVolver": "Back",
+  "sinPermiso": "No permission",
+  "estado": "Status",
+  "sucursal": "Branch",
+  "fecha": "Date",
+  "metodoPago": "Payment method",
+  "total": "Total",
+  "lineasTitulo": "Items",
+  "lineas_one": "{{count}} line",
+  "lineas_other": "{{count}} lines",
+  "masAcciones": "More actions",
+  "filtroTodas": "All",
+  "filtroTodos": "All"
 }

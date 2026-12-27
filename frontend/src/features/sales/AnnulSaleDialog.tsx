@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -32,6 +33,8 @@ export function AnnulSaleDialog({
   onAbiertoChange,
   ocultarBoton = false,
 }: AnnulSaleDialogProps) {
+  const { t } = useTranslation('ventas')
+  const { t: tComun } = useTranslation('comun')
   const [openInterno, setOpenInterno] = useState(false)
   const open = abierto ?? openInterno
   const [motivo, setMotivo] = useState('')
@@ -63,7 +66,7 @@ export function AnnulSaleDialog({
           setMotivo('')
           setOpen(false)
         },
-        onError: (fallo) => setError(mensajeDeError(fallo, 'anular')),
+        onError: (fallo) => setError(mensajeDeError(fallo, 'anular', t, tComun)),
       },
     )
   }
@@ -73,27 +76,27 @@ export function AnnulSaleDialog({
       {!ocultarBoton && (
         <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
           <BanIcon className="size-4" />
-          Anular
+          {t('anular')}
         </Button>
       )}
       <ConfirmDialog
         open={open}
         onOpenChange={cerrar}
-        title="Anular venta"
-        description="La venta quedará registrada como anulada con el motivo indicado."
-        confirmText="Anular venta"
+        title={t('anularVenta')}
+        description={t('descripcionAnulacion')}
+        confirmText={t('anularVenta')}
         destructive
         loading={anular.isPending}
         confirmDisabled={!valido}
         onConfirm={confirmar}
       >
         <div className="space-y-2">
-          <Label htmlFor={`motivo-${venta.id}`}>Motivo de la anulación</Label>
+          <Label htmlFor={`motivo-${venta.id}`}>{t('motivoAnulacion')}</Label>
           <Textarea
             id={`motivo-${venta.id}`}
             value={motivo}
             maxLength={MAX_MOTIVO}
-            placeholder="Explica brevemente por qué se anula la venta…"
+            placeholder={t('placeholderMotivo')}
             onChange={(evento) => setMotivo(evento.target.value)}
           />
           <p className="text-right text-xs text-muted-foreground">
@@ -101,7 +104,7 @@ export function AnnulSaleDialog({
           </p>
           {error && (
             <Alert variant="destructive">
-              <AlertTitle>No se pudo anular</AlertTitle>
+              <AlertTitle>{t('noSePudoAnular')}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}

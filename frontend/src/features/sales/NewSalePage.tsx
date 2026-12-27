@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   CheckCircle2Icon,
   MinusIcon,
@@ -67,25 +68,30 @@ function ConfirmacionVenta({
   venta: VentaCompletaApi
   onNueva: () => void
 }) {
+  const { t } = useTranslation('ventas')
+  const { t: tComun } = useTranslation('comun')
   return (
     <Card role="status" aria-live="polite">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CheckCircle2Icon className="size-5 text-success" />
-          Venta registrada
+          {t('ventaRegistrada')}
         </CardTitle>
         <CardDescription>
-          {formatearFechaHora(venta.createdAt)} · {venta.sucursal.nombre} ·
-          atendió {venta.vendedor.nombre}
+          {t('confirmacionDetalle', {
+            fecha: formatearFechaHora(venta.createdAt),
+            sucursal: venta.sucursal.nombre,
+            vendedor: venta.vendedor.nombre,
+          })}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap gap-x-8 gap-y-1 text-sm">
           <span className="text-muted-foreground">
-            Folio: <span className="text-foreground">{venta.id}</span>
+            {t('folio', { folio: venta.id })}
           </span>
           <span className="text-muted-foreground">
-            Pago: <span className="text-foreground">{ETIQUETA_METODO[venta.metodoPago]}</span>
+            {t('pago', { metodo: t(ETIQUETA_METODO[venta.metodoPago]) })}
           </span>
         </div>
         <div className="border-t">
@@ -108,11 +114,11 @@ function ConfirmacionVenta({
           })}
         </div>
         <div className="flex items-center justify-between text-base font-semibold">
-          <span>Total</span>
+          <span>{tComun('total')}</span>
           <MoneyText amountCents={precioEnCentimos(venta.total) ?? 0} />
         </div>
         <Button variant="secondary" onClick={onNueva}>
-          Registrar otra venta
+          {t('registrarOtraVenta')}
         </Button>
       </CardContent>
     </Card>
@@ -120,6 +126,8 @@ function ConfirmacionVenta({
 }
 
 export function NewSalePage() {
+  const { t } = useTranslation('ventas')
+  const { t: tComun } = useTranslation('comun')
   const { usuario, permisos } = useAuth()
   const sucursalId = usuario?.sucursalId ?? null
   const puedeVerCarta = tienePermiso(permisos, 'productos.ver')
@@ -258,8 +266,8 @@ export function NewSalePage() {
     return (
       <div className="space-y-6">
         <PageHeader
-          title="Nueva venta"
-          description="Venta registrada en la sucursal"
+          title={t('nuevaVenta')}
+          description={t('ventaRegistradaSucursal')}
         />
         <ConfirmacionVenta
           venta={ventaRegistrada}
@@ -272,32 +280,28 @@ export function NewSalePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Nueva venta"
+        title={t('nuevaVenta')}
         description={
-          usuario?.sucursalId
-            ? 'Carta de tu sucursal'
-            : 'Venta en mostrador'
+          usuario?.sucursalId ? t('cartaTuSucursal') : t('ventaMostrador')
         }
       />
 
       {!puedeRegistrar && (
         <Alert variant="destructive">
-          <AlertTitle>Sin permiso</AlertTitle>
-          <AlertDescription>
-            No tienes permiso para registrar ventas.
-          </AlertDescription>
+          <AlertTitle>{tComun('sinPermiso')}</AlertTitle>
+          <AlertDescription>{t('sinPermisoRegistrar')}</AlertDescription>
         </Alert>
       )}
 
       {sucursalId === null ? (
         <ErrorState
-          title="Sin sucursal asignada"
-          description="Solo un usuario con sucursal puede registrar ventas."
+          title={t('sinSucursalAsignada')}
+          description={t('soloUsuarioSucursal')}
         />
       ) : !puedeVerCarta ? (
         <ErrorState
-          title="No puedes ver la carta"
-          description="Necesitas permiso para ver la carta de productos."
+          title={t('noPuedesVerCarta')}
+          description={t('necesitasPermisoCarta')}
         />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
@@ -306,8 +310,8 @@ export function NewSalePage() {
               <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="pl-9"
-                placeholder="Buscar producto o categoría…"
-                aria-label="Buscar en la carta"
+                placeholder={t('buscarProductoCategoria')}
+                aria-label={t('buscarEnLaCarta')}
                 value={busqueda}
                 onChange={(evento) => setBusqueda(evento.target.value)}
               />
@@ -320,7 +324,7 @@ export function NewSalePage() {
                   size="sm"
                   onClick={() => setCategoria('todas')}
                 >
-                  Todas
+                  {tComun('filtroTodas')}
                 </Button>
                 {categorias.map((item) => (
                   <Button
@@ -343,14 +347,14 @@ export function NewSalePage() {
               </div>
             ) : error ? (
               <ErrorState
-                title="No se pudo cargar la carta"
-                description={mensajeDeError(error, 'carta')}
+                title={t('noSePudoCargarCarta')}
+                description={mensajeDeError(error, 'carta', t, tComun)}
                 onRetry={() => void refetch()}
               />
             ) : ofertasPorCategoria.length === 0 ? (
               <EmptyState
-                title="Sin resultados"
-                description="No hay ofertas que coincidan con la búsqueda."
+                title={t('sinResultados')}
+                description={t('sinOfertasBusqueda')}
               />
             ) : (
               <div className="space-y-6">
@@ -382,7 +386,9 @@ export function NewSalePage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  aria-label={`Agregar ${oferta.producto.nombre}`}
+                                  aria-label={t('agregarProducto', {
+                                    producto: oferta.producto.nombre,
+                                  })}
                                   onClick={() => agregar(oferta)}
                                 >
                                   <PlusIcon className="size-4" />
@@ -404,16 +410,16 @@ export function NewSalePage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <ShoppingCartIcon className="size-5" />
-                  Orden activa
+                  {t('ordenActiva')}
                 </CardTitle>
                 <CardDescription>
-                  {lineas.length} {lineas.length === 1 ? 'línea' : 'líneas'}
+                  {tComun('lineas', { count: lineas.length })}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {lineas.length === 0 ? (
                   <p className="py-6 text-center text-sm text-muted-foreground">
-                    Agrega productos para iniciar la venta.
+                    {t('agregaProductos')}
                   </p>
                 ) : (
                   <div className="space-y-3">
@@ -431,7 +437,9 @@ export function NewSalePage() {
                           <Button
                             size="icon-sm"
                             variant="ghost"
-                            aria-label={`Quitar ${linea.nombreProducto}`}
+                            aria-label={t('quitarProducto', {
+                              producto: linea.nombreProducto,
+                            })}
                             onClick={() => quitar(linea.ofertaId)}
                           >
                             <Trash2Icon className="size-4" />
@@ -442,7 +450,9 @@ export function NewSalePage() {
                             <Button
                               size="icon-sm"
                               variant="outline"
-                              aria-label={`Disminuir ${linea.nombreProducto}`}
+                              aria-label={t('disminuirProducto', {
+                                producto: linea.nombreProducto,
+                              })}
                               onClick={() =>
                                 cambiarCantidad(
                                   linea.ofertaId,
@@ -455,7 +465,9 @@ export function NewSalePage() {
                             <Input
                               className="h-8 w-14 text-center"
                               inputMode="numeric"
-                              aria-label={`Cantidad de ${linea.nombreProducto}`}
+                              aria-label={t('cantidadProducto', {
+                                producto: linea.nombreProducto,
+                              })}
                               value={linea.cantidad}
                               onChange={(evento) =>
                                 cambiarCantidad(
@@ -467,7 +479,9 @@ export function NewSalePage() {
                             <Button
                               size="icon-sm"
                               variant="outline"
-                              aria-label={`Aumentar ${linea.nombreProducto}`}
+                              aria-label={t('aumentarProducto', {
+                                producto: linea.nombreProducto,
+                              })}
                               onClick={() =>
                                 cambiarCantidad(
                                   linea.ofertaId,
@@ -492,16 +506,13 @@ export function NewSalePage() {
                 <div className="border-t" />
 
                 <div className="flex items-center justify-between text-base font-semibold">
-                  <span>Total</span>
+                  <span>{tComun('total')}</span>
                   <MoneyText amountCents={totalCentimos} />
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  El total final se calcula con los precios vigentes al registrar
-                  la venta.
-                </p>
+                <p className="text-xs text-muted-foreground">{t('totalFinal')}</p>
 
                 <div className="space-y-2">
-                  <Label htmlFor="metodo-pago">Método de pago</Label>
+                  <Label htmlFor="metodo-pago">{tComun('metodoPago')}</Label>
                   <Select
                     value={metodoPago}
                     onValueChange={(valor) =>
@@ -513,10 +524,10 @@ export function NewSalePage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="efectivo">
-                        {ETIQUETA_METODO.efectivo}
+                        {t(ETIQUETA_METODO.efectivo)}
                       </SelectItem>
                       <SelectItem value="tarjeta">
-                        {ETIQUETA_METODO.tarjeta}
+                        {t(ETIQUETA_METODO.tarjeta)}
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -524,9 +535,9 @@ export function NewSalePage() {
 
                 {registrar.isError && (
                   <Alert variant="destructive">
-                    <AlertTitle>No se pudo registrar</AlertTitle>
+                    <AlertTitle>{t('noSePudoRegistrar')}</AlertTitle>
                     <AlertDescription>
-                      {mensajeDeError(registrar.error, 'registrar')}
+                      {mensajeDeError(registrar.error, 'registrar', t, tComun)}
                     </AlertDescription>
                   </Alert>
                 )}
@@ -538,11 +549,14 @@ export function NewSalePage() {
                   }
                   onClick={onRegistrar}
                 >
-                  {registrar.isPending ? 'Registrando…' : 'Registrar venta'}
+                  {registrar.isPending ? t('registrando') : t('registrarVenta')}
                 </Button>
                 {lineas.length > 0 && (
                   <Badge variant="outline">
-                    {lineas.length} de {MAX_LINEAS} líneas máx.
+                    {t('lineasMax', {
+                      count: lineas.length,
+                      max: MAX_LINEAS,
+                    })}
                   </Badge>
                 )}
               </CardContent>

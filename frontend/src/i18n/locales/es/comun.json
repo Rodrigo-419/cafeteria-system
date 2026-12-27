@@ -12,5 +12,20 @@
   "paginaDe": "Página {{pagina}} de {{total}}",
   "anterior": "Anterior",
   "siguiente": "Siguiente",
-  "subnavegacion": "Subnavegación de {{modulo}}"
+  "subnavegacion": "Subnavegación de {{modulo}}",
+  "sinConexion": "No se pudo conectar con el servidor. Inténtalo de nuevo.",
+  "botonVer": "Ver",
+  "botonVolver": "Volver",
+  "sinPermiso": "Sin permiso",
+  "estado": "Estado",
+  "sucursal": "Sucursal",
+  "fecha": "Fecha",
+  "metodoPago": "Método de pago",
+  "total": "Total",
+  "lineasTitulo": "Líneas",
+  "lineas_one": "{{count}} línea",
+  "lineas_other": "{{count}} líneas",
+  "masAcciones": "Más acciones",
+  "filtroTodas": "Todas",
+  "filtroTodos": "Todos"
 }

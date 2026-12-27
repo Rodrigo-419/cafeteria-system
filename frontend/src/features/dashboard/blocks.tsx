@@ -4,6 +4,8 @@
 // permiso y resuelve su propio estado de carga/vacío/error, de modo que el fallo
 // de un bloque no rompe el resto del panel. Ningún bloque inventa datos: solo
 // muestra lo que devuelven las rutas existentes del backend.
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { Link } from 'react-router-dom'
 import {
   ArrowRightIcon,
@@ -60,18 +62,31 @@ import {
   useVentasDelDia,
 } from './queries'
 
+type RecursoPanel =
+  | 'recursoVentasDia'
+  | 'recursoVentas'
+  | 'recursoAlertasStock'
+  | 'recursoAsistencia'
+  | 'recursoEquipos'
+  | 'recursoReporte'
+
 /** Mensaje legible para el error de un bloque, acotado a su recurso. */
-function mensajeDeBloque(error: unknown, recurso: string): string {
+function mensajeDeBloque(
+  error: unknown,
+  recurso: RecursoPanel,
+  t: TFunction<'panel'>,
+): string {
+  const nombreRecurso = t(recurso)
   if (error instanceof ApiError) {
     if (error.status === 403) {
-      return `No tienes permiso para consultar ${recurso}.`
+      return t('errorSinPermiso', { recurso: nombreRecurso })
     }
     if (error.status >= 500) {
-      return `El servidor no pudo entregar ${recurso}. Vuelve a intentarlo.`
+      return t('errorServidor', { recurso: nombreRecurso })
     }
-    return error.mensajes.join(' ') || `No se pudo consultar ${recurso}.`
+    return error.mensajes.join(' ') || t('errorConsulta', { recurso: nombreRecurso })
   }
-  return `No se pudo conectar con el servidor para consultar ${recurso}.`
+  return t('errorConexion', { recurso: nombreRecurso })
 }
 
 interface TarjetaBloqueProps {
@@ -117,11 +132,12 @@ function ErrorBloque({
   mensaje: string
   onRetry: () => void
 }) {
+  const { t } = useTranslation('comun')
   return (
     <div role="alert" className="flex flex-col items-start gap-2 text-sm">
       <p className="text-destructive">{mensaje}</p>
       <Button variant="outline" size="sm" onClick={onRetry}>
-        Reintentar
+        {t('botonReintentar')}
       </Button>
     </div>
   )
@@ -129,6 +145,7 @@ function ErrorBloque({
 
 /** KPIs de las ventas del día (monto, ticket promedio y anuladas). */
 export function ResumenVentasHoy() {
+  const { t } = useTranslation('panel')
   const { data, isPending, error, refetch } = useVentasDelDia()
 
   if (isPending) {
@@ -143,8 +160,8 @@ export function ResumenVentasHoy() {
   if (error) {
     return (
       <ErrorState
-        title="No se pudo cargar el resumen de ventas"
-        description={mensajeDeBloque(error, 'las ventas del día')}
+        title={t('errorCargarResumen')}
+        description={mensajeDeBloque(error, 'recursoVentasDia', t)}
         onRetry={() => void refetch()}
       />
     )
@@ -165,25 +182,27 @@ export function ResumenVentasHoy() {
   return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
       <StatCard
-        title="Ventas de hoy"
+        title={t('ventasHoy')}
         icon={BanknoteIcon}
         value={<MoneyText amountCents={totalCentimos} />}
-        hint={`${completadas.length} ${completadas.length === 1 ? 'venta completada' : 'ventas completadas'}`}
+        hint={t('ventasCompletadas', { count: completadas.length })}
         compacto
       />
       <StatCard
-        title="Ticket promedio"
+        title={t('ticketPromedio')}
         icon={ReceiptIcon}
         value={<MoneyText amountCents={ticketPromedio} />}
-        hint="Sobre ventas completadas"
+        hint={t('sobreVentasCompletadas')}
         compacto
       />
       <StatCard
-        title="Anuladas hoy"
+        title={t('anuladasHoy')}
         icon={BanIcon}
         value={anuladas}
         tone="default"
-        hint={anuladas === 0 ? 'Ninguna venta anulada' : 'Ventas anuladas del día'}
+        hint={
+          anuladas === 0 ? t('ningunaVentaAnulada') : t('ventasAnuladasDelDia')
+        }
         compacto
       />
     </div>
@@ -192,16 +211,18 @@ export function ResumenVentasHoy() {
 
 /** Las ventas más recientes del día. */
 export function UltimasVentas() {
+  const { t } = useTranslation('panel')
+  const { t: tComun } = useTranslation('comun')
   const { data, isPending, error, refetch } = useVentasDelDia()
 
   return (
     <TarjetaBloque
-      titulo="Últimas ventas"
-      descripcion="Movimientos más recientes de hoy"
+      titulo={t('ultimasVentas')}
+      descripcion={t('movimientosRecientes')}
       accion={
         <Button asChild variant="ghost" size="sm">
           <Link to="/sales">
-            Ver todas
+            {t('verTodas')}
             <ArrowRightIcon />
           </Link>
         </Button>
@@ -211,13 +232,11 @@ export function UltimasVentas() {
         <EsqueletoLista />
       ) : error ? (
         <ErrorBloque
-          mensaje={mensajeDeBloque(error, 'las ventas')}
+          mensaje={mensajeDeBloque(error, 'recursoVentas', t)}
           onRetry={() => void refetch()}
         />
       ) : data.data.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Aún no se registraron ventas hoy.
-        </p>
+        <p className="text-sm text-muted-foreground">{t('sinVentasHoy')}</p>
       ) : (
         <ul className="divide-y">
           {data.data.slice(0, 5).map((venta) => (
@@ -230,8 +249,8 @@ export function UltimasVentas() {
                   {venta.vendedor.nombre}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {formatearHora(venta.createdAt)} · {venta.lineas}{' '}
-                  {venta.lineas === 1 ? 'línea' : 'líneas'}
+                  {formatearHora(venta.createdAt)} ·{' '}
+                  {tComun('lineas', { count: venta.lineas })}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-3">
@@ -251,28 +270,27 @@ export function UltimasVentas() {
 
 /** Alertas de stock abiertas. */
 export function AlertasStock() {
+  const { t } = useTranslation('panel')
   const { data, isPending, error, refetch } = useAlertasAbiertas()
 
   return (
     <TarjetaBloque
-      titulo="Alertas de stock"
+      titulo={t('alertasStock')}
       descripcion={
         data
-          ? `${data.total} ${data.total === 1 ? 'alerta abierta' : 'alertas abiertas'}`
-          : 'Insumos por debajo del mínimo'
+          ? t('alertasAbiertas', { count: data.total })
+          : t('insumosBajoMinimo')
       }
     >
       {isPending ? (
         <EsqueletoLista />
       ) : error ? (
         <ErrorBloque
-          mensaje={mensajeDeBloque(error, 'las alertas de stock')}
+          mensaje={mensajeDeBloque(error, 'recursoAlertasStock', t)}
           onRetry={() => void refetch()}
         />
       ) : data.data.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No hay alertas de stock abiertas.
-        </p>
+        <p className="text-sm text-muted-foreground">{t('sinAlertasAbiertas')}</p>
       ) : (
         <ul className="divide-y">
           {data.data.slice(0, 5).map((alerta) => (
@@ -285,11 +303,13 @@ export function AlertasStock() {
                   {alerta.insumoSucursal.insumo.nombre}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Stock {alerta.insumoSucursal.stockActual} · mínimo{' '}
-                  {alerta.insumoSucursal.stockMinimo}
+                  {t('stockMinimo', {
+                    stock: alerta.insumoSucursal.stockActual,
+                    minimo: alerta.insumoSucursal.stockMinimo,
+                  })}
                 </p>
               </div>
-              <StatusPill tono="error">Stock bajo</StatusPill>
+              <StatusPill tono="error">{t('stockBajo')}</StatusPill>
             </li>
           ))}
         </ul>
@@ -300,6 +320,7 @@ export function AlertasStock() {
 
 /** Entradas de asistencia que siguen abiertas (sin salida cerrada). */
 export function AsistenciaAbierta() {
+  const { t } = useTranslation('panel')
   const { data, isPending, error, refetch } = useAsistenciaAbierta()
   const hoy = diaDeNegocioLima(new Date())
   const deDiasAnteriores = data
@@ -310,28 +331,25 @@ export function AsistenciaAbierta() {
 
   return (
     <TarjetaBloque
-      titulo="Personal en turno"
+      titulo={t('personalEnTurno')}
       descripcion={
         data
-          ? `${data.total} ${data.total === 1 ? 'entrada abierta' : 'entradas abiertas'}${
-              deDiasAnteriores > 0
-                ? ` · ${deDiasAnteriores} de días anteriores`
-                : ''
-            }`
-          : 'Entradas sin salida cerrada'
+          ? t('entradasAbiertas', { count: data.total }) +
+            (deDiasAnteriores > 0
+              ? ` · ${t('diasAnteriores', { count: deDiasAnteriores })}`
+              : '')
+          : t('entradasSinSalida')
       }
     >
       {isPending ? (
         <EsqueletoLista />
       ) : error ? (
         <ErrorBloque
-          mensaje={mensajeDeBloque(error, 'la asistencia')}
+          mensaje={mensajeDeBloque(error, 'recursoAsistencia', t)}
           onRetry={() => void refetch()}
         />
       ) : data.items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No hay entradas abiertas en este momento.
-        </p>
+        <p className="text-sm text-muted-foreground">{t('sinEntradasAbiertas')}</p>
       ) : (
         <ul className="divide-y">
           {data.items.slice(0, 5).map((registro) => {
@@ -346,13 +364,14 @@ export function AsistenciaAbierta() {
                 </p>
                 <div className="flex shrink-0 items-center gap-2">
                   <p className="text-xs text-muted-foreground">
-                    Entrada{' '}
-                    {esDeHoy
-                      ? formatearHora(registro.fechaHora)
-                      : formatearFechaHora(registro.fechaHora)}
+                    {t('entradaHora', {
+                      hora: esDeHoy
+                        ? formatearHora(registro.fechaHora)
+                        : formatearFechaHora(registro.fechaHora),
+                    })}
                   </p>
                   {!esDeHoy && (
-                    <StatusPill tono="warning">Sin salida</StatusPill>
+                    <StatusPill tono="warning">{t('sinSalida')}</StatusPill>
                   )}
                 </div>
               </li>
@@ -366,20 +385,24 @@ export function AsistenciaAbierta() {
 
 /** Conteo de equipos por estado. */
 export function EquiposResumen() {
+  const { t } = useTranslation('panel')
+  const { t: tMenu } = useTranslation('menu')
   const { data, isPending, error, refetch } = useEquipos()
 
   return (
     <TarjetaBloque
-      titulo="Equipos"
+      titulo={tMenu('equipos')}
       descripcion={
-        data ? `${data.total} equipos registrados` : 'Estado del equipamiento'
+        data
+          ? t('equiposRegistrados', { count: data.total })
+          : t('estadoEquipamiento')
       }
     >
       {isPending ? (
         <EsqueletoLista filas={4} />
       ) : error ? (
         <ErrorBloque
-          mensaje={mensajeDeBloque(error, 'los equipos')}
+          mensaje={mensajeDeBloque(error, 'recursoEquipos', t)}
           onRetry={() => void refetch()}
         />
       ) : (
@@ -391,7 +414,7 @@ export function EquiposResumen() {
             return (
               <li key={estado} className="flex items-center justify-between">
                 <StatusPill tono={TONO_ESTADO_EQUIPO[estado]}>
-                  {ETIQUETA_ESTADO_EQUIPO[estado]}
+                  {t(ETIQUETA_ESTADO_EQUIPO[estado])}
                 </StatusPill>
                 <span className="text-sm font-semibold tabular-nums">
                   {cantidad}
@@ -407,34 +430,34 @@ export function EquiposResumen() {
 
 /** Comparativo de ventas e incidencias entre sucursales del día. */
 export function ReporteComparativoSucursales() {
+  const { t } = useTranslation('panel')
+  const { t: tMenu } = useTranslation('menu')
   const { data, isPending, error, refetch } = useReporteComparativo()
 
   return (
     <TarjetaBloque
-      titulo="Comparativo entre sucursales"
-      descripcion="Ventas, incidencias y estado actual del día"
+      titulo={t('comparativoSucursales')}
+      descripcion={t('ventasIncidenciasEstado')}
     >
       {isPending ? (
         <EsqueletoLista filas={4} />
       ) : error ? (
         <ErrorBloque
-          mensaje={mensajeDeBloque(error, 'el reporte comparativo')}
+          mensaje={mensajeDeBloque(error, 'recursoReporte', t)}
           onRetry={() => void refetch()}
         />
       ) : data.sucursales.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No hay sucursales que comparar.
-        </p>
+        <p className="text-sm text-muted-foreground">{t('sinSucursalesComparar')}</p>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Sucursal</TableHead>
-              <TableHead className="text-right">Ventas</TableHead>
-              <TableHead className="text-right">Tickets</TableHead>
-              <TableHead className="text-right">Ticket prom.</TableHead>
-              <TableHead className="text-right">Alertas</TableHead>
-              <TableHead className="text-right">En turno</TableHead>
+              <TableHead>{t('columnaSucursal')}</TableHead>
+              <TableHead className="text-right">{tMenu('ventas')}</TableHead>
+              <TableHead className="text-right">{t('columnaTickets')}</TableHead>
+              <TableHead className="text-right">{t('columnaTicketProm')}</TableHead>
+              <TableHead className="text-right">{tMenu('alertas')}</TableHead>
+              <TableHead className="text-right">{t('columnaEnTurno')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -483,6 +506,8 @@ export function ReporteComparativoSucursales() {
  * asistencia (misma condición que la ruta, sin duplicar reglas por rol).
  */
 export function AccesosRapidos() {
+  const { t } = useTranslation('panel')
+  const { t: tVentas } = useTranslation('ventas')
   const { permisos, usuario } = useAuth()
   const puedeRegistrar = tienePermiso(permisos, 'ventas.registrar')
   const puedeVer = tienePermiso(permisos, 'ventas.ver')
@@ -499,20 +524,20 @@ export function AccesosRapidos() {
         <Button asChild>
           <Link to="/sales/nueva">
             <PlusIcon />
-            Nueva venta
+            {tVentas('nuevaVenta')}
           </Link>
         </Button>
       )}
       {puedeVer && (
         <Button asChild variant="outline">
-          <Link to="/sales">Ver ventas</Link>
+          <Link to="/sales">{tVentas('verVentas')}</Link>
         </Button>
       )}
       {puedeMarcar && (
         <Button asChild variant="outline">
           <Link to="/attendance/terminal">
             <KeyRoundIcon />
-            Marcar asistencia
+            {t('marcarAsistencia')}
           </Link>
         </Button>
       )}
@@ -522,20 +547,22 @@ export function AccesosRapidos() {
 
 /** Estado vacío del panel cuando no hay ningún permiso de resumen. */
 export function SinResumen() {
+  const { t } = useTranslation('panel')
   return (
     <EmptyState
-      title="No hay información para tu perfil"
-      description="Tu cuenta no tiene permisos para ver resúmenes. Contacta a un administrador si necesitas acceso."
+      title={t('sinInformacionPerfil')}
+      description={t('sinPermisosResumen')}
     />
   )
 }
 
 /** Estado vacío del panel cuando el usuario no tiene ninguna sección asignada. */
 export function SinModulos() {
+  const { t } = useTranslation('panel')
   return (
     <EmptyState
-      title="No tienes módulos asignados"
-      description="Tu cuenta no tiene acceso a ninguna sección. Contacta a tu gerente para que te asigne permisos."
+      title={t('sinModulosAsignados')}
+      description={t('sinAccesoSecciones')}
     />
   )
 }
@@ -546,6 +573,8 @@ export function SinModulos() {
  * panel nunca queda vacío para un usuario con pocos permisos.
  */
 export function AccesosDisponibles() {
+  const { t } = useTranslation('panel')
+  const { t: tMenu } = useTranslation('menu')
   const { permisos, usuario } = useAuth()
   const secciones = filtrarMenu(permisos, usuario?.sucursalId).filter(
     (item) => item.to !== '/',
@@ -557,8 +586,8 @@ export function AccesosDisponibles() {
 
   return (
     <TarjetaBloque
-      titulo="Accesos disponibles"
-      descripcion="Secciones habilitadas para tu perfil"
+      titulo={t('accesosDisponibles')}
+      descripcion={t('seccionesHabilitadas')}
     >
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {secciones.map((seccion) => (
@@ -567,7 +596,7 @@ export function AccesosDisponibles() {
               to={seccion.to}
               className="flex items-center justify-between gap-2 rounded-lg border border-border px-4 py-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
             >
-              {seccion.label}
+              {tMenu(seccion.clave)}
               <ArrowRightIcon className="size-4 text-muted-foreground" />
             </Link>
           </li>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { useAuth } from '@/lib/auth/useAuth'
 import { filtrarMenu } from '@/lib/navigation/menu'
@@ -19,6 +20,7 @@ import {
 // monta solo si el usuario tiene el permiso que exige su ruta: así tampoco se
 // dispara ninguna llamada a una ruta no permitida.
 export function DashboardPage() {
+  const { t } = useTranslation('panel')
   const { usuario, permisos } = useAuth()
 
   const puedeVentas = tienePermiso(permisos, 'ventas.ver')
@@ -36,8 +38,8 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Panel de control"
-        description={usuario ? `Hola, ${usuario.nombre}` : undefined}
+        title={t('titulo')}
+        description={usuario ? t('saludo', { nombre: usuario.nombre }) : undefined}
         actions={<AccesosRapidos />}
       />
 

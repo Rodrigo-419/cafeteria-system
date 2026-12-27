@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { PlusIcon } from 'lucide-react'
 import { PageHeader } from '@/components/shared/PageHeader'
@@ -43,22 +44,25 @@ function AccionesVenta({
   venta: VentaApi
   puedeAnular: boolean
 }) {
+  const { t } = useTranslation('ventas')
+  const { t: tComun } = useTranslation('comun')
   const [anularAbierto, setAnularAbierto] = useState(false)
   const puedeAnularEsta = puedeAnular && venta.estado === 'completada'
 
   return (
     <>
       <AccionesFila
+        etiquetaMenu={tComun('masAcciones')}
         principal={
           <Button variant="ghost" size="sm" asChild>
-            <Link to={`/sales/${venta.id}`}>Ver</Link>
+            <Link to={`/sales/${venta.id}`}>{tComun('botonVer')}</Link>
           </Button>
         }
         acciones={
           puedeAnularEsta
             ? [
                 {
-                  etiqueta: 'Anular venta',
+                  etiqueta: t('anularVenta'),
                   destructiva: true,
                   onSelect: () => setAnularAbierto(true),
                 },
@@ -79,6 +83,9 @@ function AccionesVenta({
 }
 
 export function SalesListPage() {
+  const { t } = useTranslation('ventas')
+  const { t: tComun } = useTranslation('comun')
+  const { t: tMenu } = useTranslation('menu')
   const { usuario, permisos } = useAuth()
   const esAdmin = usuario?.rol === 'Admin'
   const puedeRegistrar = tienePermiso(permisos, 'ventas.registrar')
@@ -113,34 +120,34 @@ export function SalesListPage() {
   const columnas: Column<VentaApi>[] = [
     {
       key: 'fecha',
-      header: 'Fecha y hora',
+      header: t('columnaFechaHora'),
       cell: (venta) => formatearFechaHora(venta.createdAt),
     },
     {
       key: 'vendedor',
-      header: 'Registró',
+      header: t('columnaRegistro'),
       cell: (venta) => venta.vendedor.nombre,
     },
     {
       key: 'lineas',
-      header: 'Líneas',
+      header: tComun('lineasTitulo'),
       cell: (venta) => venta.lineas,
     },
     {
       key: 'metodoPago',
-      header: 'Pago',
-      cell: (venta) => ETIQUETA_METODO[venta.metodoPago],
+      header: t('columnaPago'),
+      cell: (venta) => t(ETIQUETA_METODO[venta.metodoPago]),
     },
     {
       key: 'total',
-      header: 'Total',
+      header: tComun('total'),
       cell: (venta) => (
         <MoneyText amountCents={precioEnCentimos(venta.total) ?? 0} />
       ),
     },
     {
       key: 'estado',
-      header: 'Estado',
+      header: tComun('estado'),
       cell: (venta) => <SaleStatusBadge estado={venta.estado} />,
     },
     {
@@ -156,8 +163,8 @@ export function SalesListPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Ventas"
-        description="Historial de ventas y anulaciones"
+        title={tMenu('ventas')}
+        description={t('descripcionListado')}
       />
 
       <BarraListado
@@ -170,7 +177,7 @@ export function SalesListPage() {
         filtros={
           <>
             <div className="space-y-2">
-              <Label htmlFor="filtro-estado">Estado</Label>
+              <Label htmlFor="filtro-estado">{tComun('estado')}</Label>
               <Select
                 value={estado}
                 onValueChange={(valor) => {
@@ -182,15 +189,17 @@ export function SalesListPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="todas">Todas</SelectItem>
-                  <SelectItem value="completada">Completadas</SelectItem>
-                  <SelectItem value="anulada">Anuladas</SelectItem>
+                  <SelectItem value="todas">{tComun('filtroTodas')}</SelectItem>
+                  <SelectItem value="completada">
+                    {t('filtroCompletadas')}
+                  </SelectItem>
+                  <SelectItem value="anulada">{t('filtroAnuladas')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="filtro-metodo">Método de pago</Label>
+              <Label htmlFor="filtro-metodo">{tComun('metodoPago')}</Label>
               <Select
                 value={metodoPago}
                 onValueChange={(valor) => {
@@ -202,15 +211,15 @@ export function SalesListPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="todos">Todos</SelectItem>
-                  <SelectItem value="efectivo">Efectivo</SelectItem>
-                  <SelectItem value="tarjeta">Tarjeta</SelectItem>
+                  <SelectItem value="todos">{tComun('filtroTodos')}</SelectItem>
+                  <SelectItem value="efectivo">{t('metodoEfectivo')}</SelectItem>
+                  <SelectItem value="tarjeta">{t('metodoTarjeta')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="filtro-fecha">Fecha</Label>
+              <Label htmlFor="filtro-fecha">{tComun('fecha')}</Label>
               <Input
                 id="filtro-fecha"
                 type="date"
@@ -224,7 +233,7 @@ export function SalesListPage() {
 
             {esAdmin && (
               <div className="space-y-2">
-                <Label htmlFor="filtro-sucursal">Sucursal</Label>
+                <Label htmlFor="filtro-sucursal">{tComun('sucursal')}</Label>
                 <Select
                   value={sucursalId}
                   onValueChange={(valor) => {
@@ -236,7 +245,7 @@ export function SalesListPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="todas">Todas</SelectItem>
+                    <SelectItem value="todas">{tComun('filtroTodas')}</SelectItem>
                     {(sucursales.data ?? []).map((sucursal) => (
                       <SelectItem key={sucursal.id} value={sucursal.id}>
                         {sucursal.nombre}
@@ -255,7 +264,7 @@ export function SalesListPage() {
               <Button asChild>
                 <Link to="/sales/nueva">
                   <PlusIcon className="size-4" />
-                  Nueva venta
+                  {t('nuevaVenta')}
                 </Link>
               </Button>
             )}
@@ -267,15 +276,15 @@ export function SalesListPage() {
         columns={columnas}
         data={data?.data ?? []}
         isLoading={isLoading}
-        error={error ? mensajeDeError(error, 'listar') : null}
+        error={error ? mensajeDeError(error, 'listar', t, tComun) : null}
         onRetry={() => void refetch()}
         page={page}
         pageSize={PAGE_SIZE}
         total={data?.total}
         onPageChange={setPage}
         getRowId={(venta) => venta.id}
-        emptyTitle="Sin ventas"
-        emptyDescription="No hay ventas que coincidan con los filtros."
+        emptyTitle={t('sinVentas')}
+        emptyDescription={t('sinVentasFiltros')}
       />
     </div>
   )

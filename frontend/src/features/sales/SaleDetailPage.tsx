@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeftIcon, BanIcon } from 'lucide-react'
 import { PageHeader } from '@/components/shared/PageHeader'
@@ -30,6 +31,8 @@ import { ETIQUETA_METODO, precioEnCentimos } from './presentacion'
 import { useVenta } from './queries'
 
 export function SaleDetailPage() {
+  const { t } = useTranslation('ventas')
+  const { t: tComun } = useTranslation('comun')
   const { id } = useParams<{ id: string }>()
   const { permisos } = useAuth()
   const puedeAnular = tienePermiso(permisos, 'ventas.anular')
@@ -48,20 +51,20 @@ export function SaleDetailPage() {
   if (error || !venta) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Detalle de venta" />
+        <PageHeader title={t('detalleVenta')} />
         <ErrorState
-          title="No se pudo cargar la venta"
+          title={t('noSePudoCargarVenta')}
           description={
             error
-              ? mensajeDeError(error, 'listar')
-              : 'La venta no existe o está fuera de tu alcance.'
+              ? mensajeDeError(error, 'listar', t, tComun)
+              : t('ventaNoExisteAlcance')
           }
           onRetry={() => void refetch()}
         />
         <Button variant="ghost" asChild>
           <Link to="/sales">
             <ArrowLeftIcon className="size-4" />
-            Volver al listado
+            {t('volverAlListado')}
           </Link>
         </Button>
       </div>
@@ -71,14 +74,17 @@ export function SaleDetailPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Detalle de venta"
-        description={`Folio ${venta.id} · ${formatearFechaHora(venta.createdAt)}`}
+        title={t('detalleVenta')}
+        description={t('folioDetalle', {
+          folio: venta.id,
+          fecha: formatearFechaHora(venta.createdAt),
+        })}
         actions={
           <>
             <Button variant="outline" asChild>
               <Link to="/sales">
                 <ArrowLeftIcon className="size-4" />
-                Volver
+                {tComun('botonVolver')}
               </Link>
             </Button>
             {venta.estado === 'completada' && puedeAnular && (
@@ -91,7 +97,7 @@ export function SaleDetailPage() {
       {venta.estado === 'anulada' && (
         <Alert variant="destructive">
           <BanIcon className="size-4" />
-          <AlertTitle>Venta anulada</AlertTitle>
+          <AlertTitle>{t('ventaAnulada')}</AlertTitle>
           <AlertDescription>
             {venta.anulador?.nombre ?? '—'}
             {venta.fechaAnulacion
@@ -106,7 +112,7 @@ export function SaleDetailPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">
-              Estado
+              {tComun('estado')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -116,7 +122,7 @@ export function SaleDetailPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">
-              Sucursal
+              {tComun('sucursal')}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-sm">{venta.sucursal.nombre}</CardContent>
@@ -124,7 +130,7 @@ export function SaleDetailPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">
-              Registró
+              {t('columnaRegistro')}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-sm">{venta.vendedor.nombre}</CardContent>
@@ -132,28 +138,32 @@ export function SaleDetailPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">
-              Método de pago
+              {tComun('metodoPago')}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-sm">
-            {ETIQUETA_METODO[venta.metodoPago]}
+            {t(ETIQUETA_METODO[venta.metodoPago])}
           </CardContent>
         </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Líneas ({venta.lineas})</CardTitle>
+          <CardTitle>{t('lineasConteo', { count: venta.lineas })}</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Producto</TableHead>
-                <TableHead>Variante</TableHead>
-                <TableHead className="text-right">Cantidad</TableHead>
-                <TableHead className="text-right">Precio unitario</TableHead>
-                <TableHead className="text-right">Subtotal</TableHead>
+                <TableHead>{t('columnaProducto')}</TableHead>
+                <TableHead>{t('columnaVariante')}</TableHead>
+                <TableHead className="text-right">
+                  {t('columnaCantidad')}
+                </TableHead>
+                <TableHead className="text-right">
+                  {t('columnaPrecioUnitario')}
+                </TableHead>
+                <TableHead className="text-right">{t('columnaSubtotal')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -179,7 +189,7 @@ export function SaleDetailPage() {
             </TableBody>
           </Table>
           <div className="flex items-center justify-end gap-2 border-t pt-4 text-base font-semibold">
-            <span>Total</span>
+            <span>{tComun('total')}</span>
             <MoneyText amountCents={precioEnCentimos(venta.total) ?? 0} />
           </div>
         </CardContent>

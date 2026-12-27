@@ -4,10 +4,14 @@ import authEn from './locales/en/auth.json'
 import comunEn from './locales/en/comun.json'
 import layoutEn from './locales/en/layout.json'
 import menuEn from './locales/en/menu.json'
+import panelEn from './locales/en/panel.json'
+import ventasEn from './locales/en/ventas.json'
 import authEs from './locales/es/auth.json'
 import comunEs from './locales/es/comun.json'
 import layoutEs from './locales/es/layout.json'
 import menuEs from './locales/es/menu.json'
+import panelEs from './locales/es/panel.json'
+import ventasEs from './locales/es/ventas.json'
 
 export const IDIOMAS = ['es', 'en'] as const
 export type Idioma = (typeof IDIOMAS)[number]
@@ -27,8 +31,22 @@ if (typeof document !== 'undefined') {
 
 void i18n.use(initReactI18next).init({
   resources: {
-    es: { comun: comunEs, menu: menuEs, auth: authEs, layout: layoutEs },
-    en: { comun: comunEn, menu: menuEn, auth: authEn, layout: layoutEn },
+    es: {
+      comun: comunEs,
+      menu: menuEs,
+      auth: authEs,
+      layout: layoutEs,
+      panel: panelEs,
+      ventas: ventasEs,
+    },
+    en: {
+      comun: comunEn,
+      menu: menuEn,
+      auth: authEn,
+      layout: layoutEn,
+      panel: panelEn,
+      ventas: ventasEn,
+    },
   },
   lng: idioma,
   fallbackLng: 'es',
