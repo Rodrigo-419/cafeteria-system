@@ -3,6 +3,7 @@
 // La cantidad de un movimiento es la VARIACIÓN (puede ser negativa), no el
 // saldo. El signo ya aporta una pista no cromática; además se muestra la palabra
 // ("Aumento"/"Disminución"/"Sin cambio") para no depender solo del color.
+import { useTranslation } from 'react-i18next'
 import { cn } from 'cn'
 import {
   ETIQUETA_VARIACION,
@@ -30,6 +31,7 @@ export function VariacionStock({
   conEtiqueta = true,
   className,
 }: VariacionStockProps) {
+  const { t } = useTranslation('inventario')
   const signo = signoVariacion(cantidad)
   return (
     <span
@@ -40,7 +42,7 @@ export function VariacionStock({
       </span>
       {conEtiqueta && (
         <span className="text-xs font-medium text-muted-foreground">
-          {ETIQUETA_VARIACION[signo]}
+          {t(ETIQUETA_VARIACION[signo])}
         </span>
       )}
     </span>

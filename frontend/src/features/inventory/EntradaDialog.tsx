@@ -3,6 +3,7 @@
 // activos de la sucursal. Solo se envían los campos que soporta el backend
 // (cantidad y motivo opcional); la respuesta trae la fila actualizada.
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -41,6 +42,8 @@ interface EntradaDialogProps {
 }
 
 export function EntradaDialog({ sucursalId, stock, onClose }: EntradaDialogProps) {
+  const { t } = useTranslation('inventario')
+  const { t: tComun } = useTranslation('comun')
   const [insumoId, setInsumoId] = useState(stock?.insumoId ?? '')
   const [cantidad, setCantidad] = useState('')
   const [motivo, setMotivo] = useState('')
@@ -57,7 +60,7 @@ export function EntradaDialog({ sucursalId, stock, onClose }: EntradaDialogProps
   )
   const seleccionado: StockInsumoApi | undefined =
     stock ?? opciones.find((fila) => fila.insumoId === insumoId)
-  const resultado = validarCantidad(cantidad, { estrictoPositivo: true })
+  const resultado = validarCantidad(cantidad, { estrictoPositivo: true }, t)
   const valido = insumoId !== '' && resultado.valida
 
   function guardar() {
@@ -75,10 +78,11 @@ export function EntradaDialog({ sucursalId, stock, onClose }: EntradaDialogProps
       },
       {
         onSuccess: () => {
-          toast.success('Entrada registrada')
+          toast.success(t('toastEntradaRegistrada'))
           onClose()
         },
-        onError: (fallo: unknown) => setError(mensajeDeError(fallo, 'entrada')),
+        onError: (fallo: unknown) =>
+          setError(mensajeDeError(fallo, 'entrada', t, tComun)),
       },
     )
   }
@@ -87,10 +91,8 @@ export function EntradaDialog({ sucursalId, stock, onClose }: EntradaDialogProps
     <Dialog open onOpenChange={(abierto) => !abierto && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Registrar entrada</DialogTitle>
-          <DialogDescription>
-            Suma stock al insumo en esta sucursal. El motivo es opcional.
-          </DialogDescription>
+          <DialogTitle>{t('tituloRegistrarEntrada')}</DialogTitle>
+          <DialogDescription>{t('descripcionRegistrarEntrada')}</DialogDescription>
         </DialogHeader>
         <form
           id="form-entrada"
@@ -101,17 +103,17 @@ export function EntradaDialog({ sucursalId, stock, onClose }: EntradaDialogProps
           }}
         >
           <div className="space-y-2">
-            <Label htmlFor="entrada-insumo">Insumo</Label>
+            <Label htmlFor="entrada-insumo">{t('columnaInsumo')}</Label>
             {stock ? (
               <Input
                 id="entrada-insumo"
-                value={`${stock.insumo.nombre} (${ETIQUETA_PRESENTACION[stock.insumo.presentacion]})`}
+                value={`${stock.insumo.nombre} (${t(ETIQUETA_PRESENTACION[stock.insumo.presentacion])})`}
                 readOnly
               />
             ) : (
               <Select value={insumoId} onValueChange={setInsumoId}>
                 <SelectTrigger id="entrada-insumo">
-                  <SelectValue placeholder="Selecciona un insumo" />
+                  <SelectValue placeholder={t('placeholderSeleccionaInsumo')} />
                 </SelectTrigger>
                 <SelectContent>
                   {opciones.map((fila) => (
@@ -126,13 +128,17 @@ export function EntradaDialog({ sucursalId, stock, onClose }: EntradaDialogProps
 
           {seleccionado && (
             <p className="text-sm text-muted-foreground">
-              Presentación: {ETIQUETA_PRESENTACION[seleccionado.insumo.presentacion]} ·
-              Stock actual: {formatearCantidad(seleccionado.stockActual)}
+              {t('infoPresentacionStockActual', {
+                presentacion: t(
+                  ETIQUETA_PRESENTACION[seleccionado.insumo.presentacion],
+                ),
+                cantidad: formatearCantidad(seleccionado.stockActual),
+              })}
             </p>
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="entrada-cantidad">Cantidad recibida</Label>
+            <Label htmlFor="entrada-cantidad">{t('cantidadRecibida')}</Label>
             <Input
               id="entrada-cantidad"
               value={cantidad}
@@ -145,7 +151,7 @@ export function EntradaDialog({ sucursalId, stock, onClose }: EntradaDialogProps
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="entrada-motivo">Motivo (opcional)</Label>
+            <Label htmlFor="entrada-motivo">{t('motivoOpcional')}</Label>
             <Textarea
               id="entrada-motivo"
               value={motivo}
@@ -159,7 +165,7 @@ export function EntradaDialog({ sucursalId, stock, onClose }: EntradaDialogProps
 
           {error && (
             <Alert variant="destructive">
-              <AlertTitle>No se pudo registrar</AlertTitle>
+              <AlertTitle>{t('alertaNoSePudoRegistrar')}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -170,14 +176,14 @@ export function EntradaDialog({ sucursalId, stock, onClose }: EntradaDialogProps
             onClick={onClose}
             disabled={registrar.isPending}
           >
-            Cancelar
+            {tComun('botonCancelar')}
           </Button>
           <Button
             type="submit"
             form="form-entrada"
             disabled={registrar.isPending || !valido}
           >
-            {registrar.isPending ? 'Registrando…' : 'Registrar entrada'}
+            {registrar.isPending ? t('registrando') : t('accionRegistrarEntrada')}
           </Button>
         </DialogFooter>
       </DialogContent>

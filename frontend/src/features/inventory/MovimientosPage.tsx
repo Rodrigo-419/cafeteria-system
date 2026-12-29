@@ -5,6 +5,7 @@
 // usuario, así que el nombre del insumo se resuelve cruzando `insumoSucursalId`
 // con el stock de la sucursal; el usuario solo está como id.
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -19,6 +20,7 @@ import { DataTable, type Column } from '@/components/shared/DataTable'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StatusPill, type TonoStatusPill } from '@/components/shared/StatusPill'
+import type { ClaveInventario } from '@/i18n/types'
 import { useAuth } from '@/lib/auth/useAuth'
 import { formatearFechaHora } from '@/lib/format/dates'
 import { VariacionStock } from './VariacionStock'
@@ -28,9 +30,9 @@ import type { MovimientoInventarioApi, TipoMovimientoInventario } from '@/types/
 
 const PAGE_SIZE = 20
 
-const ETIQUETA_TIPO: Record<TipoMovimientoInventario, string> = {
-  entrada: 'Entrada',
-  ajuste: 'Ajuste',
+const ETIQUETA_TIPO: Record<TipoMovimientoInventario, ClaveInventario> = {
+  entrada: 'tipoEntrada',
+  ajuste: 'tipoAjuste',
 }
 
 const TONO_TIPO: Record<TipoMovimientoInventario, TonoStatusPill> = {
@@ -39,6 +41,8 @@ const TONO_TIPO: Record<TipoMovimientoInventario, TonoStatusPill> = {
 }
 
 export function MovimientosPage() {
+  const { t } = useTranslation('inventario')
+  const { t: tComun } = useTranslation('comun')
   const { usuario } = useAuth()
   const esAdmin = usuario?.rol === 'Admin'
 
@@ -93,27 +97,27 @@ export function MovimientosPage() {
   const columnas: Column<MovimientoInventarioApi>[] = [
     {
       key: 'createdAt',
-      header: 'Fecha',
+      header: tComun('fecha'),
       cell: (fila) => formatearFechaHora(fila.createdAt),
     },
     {
       key: 'insumo',
-      header: 'Insumo',
+      header: t('columnaInsumo'),
       cell: (fila) =>
         nombrePorInsumoSucursal.get(fila.insumoSucursalId) ?? '—',
     },
     {
       key: 'tipo',
-      header: 'Tipo',
+      header: t('columnaTipo'),
       cell: (fila) => (
         <StatusPill tono={TONO_TIPO[fila.tipo]}>
-          {ETIQUETA_TIPO[fila.tipo]}
+          {t(ETIQUETA_TIPO[fila.tipo])}
         </StatusPill>
       ),
     },
     {
       key: 'cantidad',
-      header: 'Variación',
+      header: t('columnaVariacion'),
       className: 'text-right',
       cell: (fila) => (
         <div className="flex justify-end">
@@ -123,7 +127,7 @@ export function MovimientosPage() {
     },
     {
       key: 'motivo',
-      header: 'Motivo',
+      header: t('columnaMotivo'),
       cell: (fila) => fila.motivo,
     },
   ]
@@ -131,15 +135,15 @@ export function MovimientosPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Movimientos"
-        description="Entradas y ajustes de stock de la sucursal"
+        title={t('tituloMovimientos')}
+        description={t('descripcionMovimientos')}
       />
 
       <Card>
         <CardContent className="grid gap-3 pt-6 sm:grid-cols-2 lg:grid-cols-5">
           {esAdmin && (
             <div className="space-y-2">
-              <Label htmlFor="movimientos-sucursal">Sucursal</Label>
+              <Label htmlFor="movimientos-sucursal">{tComun('sucursal')}</Label>
               <Select
                 value={sucursalAdmin}
                 onValueChange={(valor) =>
@@ -147,7 +151,7 @@ export function MovimientosPage() {
                 }
               >
                 <SelectTrigger id="movimientos-sucursal">
-                  <SelectValue placeholder="Selecciona una sucursal" />
+                  <SelectValue placeholder={t('placeholderSeleccionaSucursal')} />
                 </SelectTrigger>
                 <SelectContent>
                   {(sucursales.data ?? []).map((sucursal) => (
@@ -161,7 +165,7 @@ export function MovimientosPage() {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="movimientos-insumo">Insumo</Label>
+            <Label htmlFor="movimientos-insumo">{t('columnaInsumo')}</Label>
             <Select
               value={insumoId}
               onValueChange={(valor) => reiniciar(() => setInsumoId(valor))}
@@ -170,7 +174,7 @@ export function MovimientosPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="todos">Todos</SelectItem>
+                <SelectItem value="todos">{tComun('filtroTodos')}</SelectItem>
                 {opcionesInsumo.map((opcion) => (
                   <SelectItem key={opcion.id} value={opcion.id}>
                     {opcion.nombre}
@@ -181,7 +185,7 @@ export function MovimientosPage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="movimientos-tipo">Tipo</Label>
+            <Label htmlFor="movimientos-tipo">{t('columnaTipo')}</Label>
             <Select
               value={tipo}
               onValueChange={(valor) =>
@@ -194,15 +198,15 @@ export function MovimientosPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="todos">Todos</SelectItem>
-                <SelectItem value="entrada">{ETIQUETA_TIPO.entrada}</SelectItem>
-                <SelectItem value="ajuste">{ETIQUETA_TIPO.ajuste}</SelectItem>
+                <SelectItem value="todos">{tComun('filtroTodos')}</SelectItem>
+                <SelectItem value="entrada">{t(ETIQUETA_TIPO.entrada)}</SelectItem>
+                <SelectItem value="ajuste">{t(ETIQUETA_TIPO.ajuste)}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="movimientos-desde">Desde</Label>
+            <Label htmlFor="movimientos-desde">{t('filtroDesde')}</Label>
             <Input
               id="movimientos-desde"
               type="date"
@@ -214,7 +218,7 @@ export function MovimientosPage() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="movimientos-hasta">Hasta</Label>
+            <Label htmlFor="movimientos-hasta">{t('filtroHasta')}</Label>
             <Input
               id="movimientos-hasta"
               type="date"
@@ -229,8 +233,8 @@ export function MovimientosPage() {
 
       {sucursalId === null ? (
         <EmptyState
-          title="Selecciona una sucursal"
-          description="Elige la sucursal cuyos movimientos quieres consultar."
+          title={t('vacioSeleccionaSucursal')}
+          description={t('vacioSeleccionaSucursalMovimientos')}
         />
       ) : (
         <DataTable
@@ -239,7 +243,7 @@ export function MovimientosPage() {
           isLoading={movimientos.isLoading}
           error={
             movimientos.error
-              ? mensajeDeError(movimientos.error, 'movimiento')
+              ? mensajeDeError(movimientos.error, 'movimiento', t, tComun)
               : null
           }
           onRetry={() => void movimientos.refetch()}
@@ -248,8 +252,8 @@ export function MovimientosPage() {
           total={movimientos.data?.total}
           onPageChange={setPage}
           getRowId={(fila) => fila.id}
-          emptyTitle="Sin movimientos"
-          emptyDescription="No hay entradas ni ajustes que coincidan con los filtros."
+          emptyTitle={t('vacioSinMovimientos')}
+          emptyDescription={t('vacioSinMovimientosFiltros')}
         />
       )}
     </div>

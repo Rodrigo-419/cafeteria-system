@@ -2,6 +2,7 @@
 // y estado (PUT, que hace upsert). En modo edición el insumo queda fijo; en
 // modo alta se elige del catálogo global.
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -43,6 +44,8 @@ export function ConfigurarStockDialog({
   stock,
   onClose,
 }: ConfigurarStockDialogProps) {
+  const { t } = useTranslation('inventario')
+  const { t: tComun } = useTranslation('comun')
   const esEdicion = stock != null
   const [insumoId, setInsumoId] = useState(stock?.insumoId ?? '')
   const [minimoTexto, setMinimoTexto] = useState(stock?.stockMinimo ?? '0')
@@ -52,7 +55,11 @@ export function ConfigurarStockDialog({
   const insumos = useInsumosDisponibles()
   const configurar = useConfigurarStock()
 
-  const resultado = validarCantidad(minimoTexto, { estrictoPositivo: false })
+  const resultado = validarCantidad(
+    minimoTexto,
+    { estrictoPositivo: false },
+    t,
+  )
   const valido = insumoId !== '' && resultado.valida
 
   function guardar() {
@@ -67,11 +74,12 @@ export function ConfigurarStockDialog({
       {
         onSuccess: () => {
           toast.success(
-            esEdicion ? 'Stock configurado' : 'Insumo añadido a la sucursal',
+            t(esEdicion ? 'toastStockConfigurado' : 'toastInsumoAnadidoSucursal'),
           )
           onClose()
         },
-        onError: (fallo: unknown) => setError(mensajeDeError(fallo, 'configurar')),
+        onError: (fallo: unknown) =>
+          setError(mensajeDeError(fallo, 'configurar', t, tComun)),
       },
     )
   }
@@ -83,12 +91,14 @@ export function ConfigurarStockDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {esEdicion ? 'Configurar stock' : 'Añadir insumo a la sucursal'}
+            {t(esEdicion ? 'tituloConfigurarStock' : 'tituloAnadirInsumoSucursal')}
           </DialogTitle>
           <DialogDescription>
-            {esEdicion
-              ? 'Ajusta el stock mínimo y el estado del insumo en esta sucursal.'
-              : 'Al darlo de alta, el insumo empieza con stock 0.'}
+            {t(
+              esEdicion
+                ? 'descripcionConfigurarStock'
+                : 'descripcionAnadirInsumoSucursal',
+            )}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -100,17 +110,17 @@ export function ConfigurarStockDialog({
           }}
         >
           <div className="space-y-2">
-            <Label htmlFor="stock-insumo">Insumo</Label>
+            <Label htmlFor="stock-insumo">{t('columnaInsumo')}</Label>
             {esEdicion && insumoSeleccionado ? (
               <Input
                 id="stock-insumo"
-                value={`${insumoSeleccionado.nombre} (${ETIQUETA_PRESENTACION[insumoSeleccionado.presentacion]})`}
+                value={`${insumoSeleccionado.nombre} (${t(ETIQUETA_PRESENTACION[insumoSeleccionado.presentacion])})`}
                 readOnly
               />
             ) : (
               <Select value={insumoId} onValueChange={setInsumoId}>
                 <SelectTrigger id="stock-insumo">
-                  <SelectValue placeholder="Selecciona un insumo" />
+                  <SelectValue placeholder={t('placeholderSeleccionaInsumo')} />
                 </SelectTrigger>
                 <SelectContent>
                   {(insumos.data?.data ?? []).map((insumo) => (
@@ -125,12 +135,12 @@ export function ConfigurarStockDialog({
 
           {esEdicion && stock && (
             <p className="text-sm text-muted-foreground">
-              Stock actual: {formatearCantidad(stock.stockActual)}
+              {t('stockActual', { cantidad: formatearCantidad(stock.stockActual) })}
             </p>
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="stock-minimo">Stock mínimo</Label>
+            <Label htmlFor="stock-minimo">{t('columnaStockMinimo')}</Label>
             <Input
               id="stock-minimo"
               value={minimoTexto}
@@ -143,7 +153,7 @@ export function ConfigurarStockDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="stock-estado">Estado</Label>
+            <Label htmlFor="stock-estado">{tComun('estado')}</Label>
             <Select
               value={estado}
               onValueChange={(valor) => setEstado(valor as EstadoStockInsumo)}
@@ -153,10 +163,10 @@ export function ConfigurarStockDialog({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="activo">
-                  {ETIQUETA_ESTADO_STOCK.activo}
+                  {t(ETIQUETA_ESTADO_STOCK.activo)}
                 </SelectItem>
                 <SelectItem value="descontinuado">
-                  {ETIQUETA_ESTADO_STOCK.descontinuado}
+                  {t(ETIQUETA_ESTADO_STOCK.descontinuado)}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -164,7 +174,7 @@ export function ConfigurarStockDialog({
 
           {error && (
             <Alert variant="destructive">
-              <AlertTitle>No se pudo guardar</AlertTitle>
+              <AlertTitle>{t('alertaNoSePudoGuardar')}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -175,14 +185,14 @@ export function ConfigurarStockDialog({
             onClick={onClose}
             disabled={configurar.isPending}
           >
-            Cancelar
+            {tComun('botonCancelar')}
           </Button>
           <Button
             type="submit"
             form="form-stock"
             disabled={configurar.isPending || !valido}
           >
-            {configurar.isPending ? 'Guardando…' : 'Guardar'}
+            {configurar.isPending ? t('guardando') : tComun('botonGuardar')}
           </Button>
         </DialogFooter>
       </DialogContent>

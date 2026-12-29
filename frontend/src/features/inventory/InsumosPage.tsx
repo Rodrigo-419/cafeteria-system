@@ -4,6 +4,7 @@
 // el Admin (`insumos.catalogo.editar`). El stock por sucursal se gestiona en la
 // pantalla de inventario.
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PencilIcon, PlusIcon, TrashIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -32,6 +33,8 @@ import type { InsumoApi, PresentacionInsumo } from '@/types/api'
 const PAGE_SIZE = 20
 
 export function InsumosPage() {
+  const { t } = useTranslation('inventario')
+  const { t: tComun } = useTranslation('comun')
   const { permisos } = useAuth()
   const puedeEditar = tienePermiso(permisos, 'insumos.catalogo.editar')
 
@@ -71,13 +74,13 @@ export function InsumosPage() {
   const columnas: Column<InsumoApi>[] = [
     {
       key: 'nombre',
-      header: 'Insumo',
+      header: t('columnaInsumo'),
       cell: (insumo) => <span className="font-medium">{insumo.nombre}</span>,
     },
     {
       key: 'presentacion',
-      header: 'Presentación',
-      cell: (insumo) => ETIQUETA_PRESENTACION[insumo.presentacion],
+      header: t('columnaPresentacion'),
+      cell: (insumo) => t(ETIQUETA_PRESENTACION[insumo.presentacion]),
     },
     ...(puedeEditar
       ? [
@@ -94,12 +97,12 @@ export function InsumosPage() {
                     onClick={() => setDialogo({ insumo })}
                   >
                     <PencilIcon className="size-4" />
-                    Editar
+                    {t('accionEditar')}
                   </Button>
                 }
                 acciones={[
                   {
-                    etiqueta: 'Eliminar',
+                    etiqueta: t('accionEliminar'),
                     icono: <TrashIcon className="size-4" />,
                     destructiva: true,
                     onSelect: () => {
@@ -118,8 +121,8 @@ export function InsumosPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Insumos"
-        description="Catálogo global de insumos operativos y su presentación"
+        title={t('tituloInsumos')}
+        description={t('descripcionInsumos')}
       />
 
       <BarraListado
@@ -127,12 +130,14 @@ export function InsumosPage() {
           id: 'insumo-busqueda',
           value: texto,
           onChange: setTexto,
-          placeholder: 'Nombre del insumo…',
+          placeholder: t('placeholderNombreInsumo'),
         }}
         filtrosActivos={presentacion !== 'todas' ? 1 : 0}
         filtros={
           <div className="space-y-2">
-            <Label htmlFor="insumo-filtro-presentacion">Presentación</Label>
+            <Label htmlFor="insumo-filtro-presentacion">
+              {t('columnaPresentacion')}
+            </Label>
             <Select
               value={presentacion}
               onValueChange={(valor) => {
@@ -144,10 +149,10 @@ export function InsumosPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="todas">Todas</SelectItem>
+                <SelectItem value="todas">{tComun('filtroTodas')}</SelectItem>
                 {PRESENTACIONES_INSUMO.map((valor) => (
                   <SelectItem key={valor} value={valor}>
-                    {ETIQUETA_PRESENTACION[valor]}
+                    {t(ETIQUETA_PRESENTACION[valor])}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -158,7 +163,7 @@ export function InsumosPage() {
           puedeEditar ? (
             <Button onClick={() => setDialogo('crear')}>
               <PlusIcon className="size-4" />
-              Nuevo insumo
+              {t('accionNuevoInsumo')}
             </Button>
           ) : undefined
         }
@@ -168,15 +173,15 @@ export function InsumosPage() {
         columns={columnas}
         data={data?.data ?? []}
         isLoading={isLoading}
-        error={error ? mensajeDeError(error, 'insumos') : null}
+        error={error ? mensajeDeError(error, 'insumos', t, tComun) : null}
         onRetry={() => void refetch()}
         page={page}
         pageSize={PAGE_SIZE}
         total={data?.total}
         onPageChange={setPage}
         getRowId={(insumo) => insumo.id}
-        emptyTitle="Sin insumos"
-        emptyDescription="No hay insumos que coincidan con los filtros."
+        emptyTitle={t('vacioSinInsumos')}
+        emptyDescription={t('vacioSinInsumosFiltros')}
       />
 
       {dialogo !== null && (
@@ -190,26 +195,29 @@ export function InsumosPage() {
         <ConfirmDialog
           open
           onOpenChange={(abierto) => !abierto && setAEliminar(null)}
-          title="Eliminar insumo"
-          description={`¿Eliminar "${aEliminar.nombre}"? Solo se puede si no tiene stock en ninguna sucursal.`}
-          confirmText="Eliminar"
+          title={t('confirmacionEliminarInsumo')}
+          description={t('confirmacionEliminarInsumoDescripcion', {
+            nombre: aEliminar.nombre,
+          })}
+          confirmText={t('accionEliminar')}
           destructive
           loading={eliminar.isPending}
           onConfirm={() => {
             setErrorEliminar(null)
             eliminar.mutate(aEliminar.id, {
               onSuccess: () => {
-                toast.success('Insumo eliminado')
+                toast.success(t('toastInsumoEliminado'))
                 setAEliminar(null)
               },
-              onError: (fallo) => setErrorEliminar(mensajeDeError(fallo, 'eliminar')),
+              onError: (fallo) =>
+                setErrorEliminar(mensajeDeError(fallo, 'eliminar', t, tComun)),
             })
           }}
           onCancel={() => setAEliminar(null)}
         >
           {errorEliminar && (
             <Alert variant="destructive">
-              <AlertTitle>No se pudo eliminar</AlertTitle>
+              <AlertTitle>{t('alertaNoSePudoEliminar')}</AlertTitle>
               <AlertDescription>{errorEliminar}</AlertDescription>
             </Alert>
           )}

@@ -6,6 +6,7 @@
 // válido; antes de enviar se muestra un resumen de diferencias para confirmar,
 // porque la acción no se puede deshacer y cambia stock real.
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ArrowLeftIcon, ClipboardCheckIcon } from 'lucide-react'
@@ -54,6 +55,8 @@ interface LineaContada {
 }
 
 export function RecuentoNuevoPage() {
+  const { t } = useTranslation('inventario')
+  const { t: tComun } = useTranslation('comun')
   const navegar = useNavigate()
   const { usuario } = useAuth()
   const esAdmin = usuario?.rol === 'Admin'
@@ -80,7 +83,7 @@ export function RecuentoNuevoPage() {
     return activos.flatMap((fila) => {
       const texto = conteos[fila.insumoId] ?? ''
       if (texto.trim() === '') return []
-      const resultado = validarCantidad(texto, { estrictoPositivo: false })
+      const resultado = validarCantidad(texto, { estrictoPositivo: false }, t)
       if (!resultado.valida) return []
       return [
         {
@@ -94,16 +97,16 @@ export function RecuentoNuevoPage() {
         },
       ]
     })
-  }, [activos, conteos])
+  }, [activos, conteos, t])
 
   const hayInvalidas = useMemo(
     () =>
       activos.some((fila) => {
         const texto = conteos[fila.insumoId] ?? ''
         if (texto.trim() === '') return false
-        return !validarCantidad(texto, { estrictoPositivo: false }).valida
+        return !validarCantidad(texto, { estrictoPositivo: false }, t).valida
       }),
-    [activos, conteos],
+    [activos, conteos, t],
   )
 
   const puedeRevisar = lineas.length > 0 && !hayInvalidas
@@ -123,12 +126,12 @@ export function RecuentoNuevoPage() {
       },
       {
         onSuccess: () => {
-          toast.success('Recuento registrado')
+          toast.success(t('toastRecuentoRegistrado'))
           setConfirmar(false)
           navegar('/inventory/recuentos')
         },
         onError: (fallo: unknown) => {
-          setError(mensajeDeError(fallo, 'recuento'))
+          setError(mensajeDeError(fallo, 'recuento', t, tComun))
           setConfirmar(false)
         },
       },
@@ -138,12 +141,12 @@ export function RecuentoNuevoPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Nuevo recuento"
-        description="Cuenta el stock físico y ajústalo al valor real"
+        title={t('accionNuevoRecuento')}
+        description={t('descripcionNuevoRecuento')}
         actions={
           <Button variant="outline" onClick={() => navegar('/inventory/recuentos')}>
             <ArrowLeftIcon className="size-4" />
-            Historial
+            {t('accionHistorial')}
           </Button>
         }
       />
@@ -152,13 +155,13 @@ export function RecuentoNuevoPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="max-w-sm space-y-2">
-              <Label htmlFor="recuento-sucursal">Sucursal</Label>
+              <Label htmlFor="recuento-sucursal">{tComun('sucursal')}</Label>
               <Select
                 value={sucursalAdmin}
                 onValueChange={setSucursalAdmin}
               >
                 <SelectTrigger id="recuento-sucursal">
-                  <SelectValue placeholder="Selecciona una sucursal" />
+                  <SelectValue placeholder={t('placeholderSeleccionaSucursal')} />
                 </SelectTrigger>
                 <SelectContent>
                   {(sucursales.data ?? []).map((sucursal) => (
@@ -175,20 +178,20 @@ export function RecuentoNuevoPage() {
 
       {error && (
         <Alert variant="destructive">
-          <AlertTitle>No se pudo registrar el recuento</AlertTitle>
+          <AlertTitle>{t('alertaNoSePudoRegistrarRecuento')}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       {sucursalId === null ? (
         <EmptyState
-          title="Selecciona una sucursal"
-          description="Elige la sucursal cuyo inventario quieres contar."
+          title={t('vacioSeleccionaSucursal')}
+          description={t('vacioSeleccionaSucursalRecuento')}
         />
       ) : stock.error ? (
         <ErrorState
-          title="Error al cargar el stock"
-          description={mensajeDeError(stock.error, 'stock')}
+          title={t('errorAlCargarStock')}
+          description={mensajeDeError(stock.error, 'stock', t, tComun)}
           onRetry={() => void stock.refetch()}
         />
       ) : stock.isLoading ? (
@@ -203,27 +206,29 @@ export function RecuentoNuevoPage() {
         </Card>
       ) : activos.length === 0 ? (
         <EmptyState
-          title="Sin insumos activos"
-          description="Esta sucursal no tiene insumos activos para contar."
+          title={t('vacioSinInsumosActivos')}
+          description={t('vacioSinInsumosActivosDescripcion')}
         />
       ) : (
         <Card className="overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Insumo</TableHead>
-                <TableHead>Presentación</TableHead>
-                <TableHead className="text-right">Stock sistema</TableHead>
-                <TableHead className="w-40">Conteo físico</TableHead>
-                <TableHead className="text-right">Diferencia</TableHead>
+                <TableHead>{t('columnaInsumo')}</TableHead>
+                <TableHead>{t('columnaPresentacion')}</TableHead>
+                <TableHead className="text-right">{t('columnaStockSistema')}</TableHead>
+                <TableHead className="w-40">{t('columnaConteoFisico')}</TableHead>
+                <TableHead className="text-right">{t('columnaDiferencia')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {activos.map((fila) => {
                 const texto = conteos[fila.insumoId] ?? ''
-                const resultado = validarCantidad(texto, {
-                  estrictoPositivo: false,
-                })
+                const resultado = validarCantidad(
+                  texto,
+                  { estrictoPositivo: false },
+                  t,
+                )
                 const tocada = texto.trim() !== ''
                 const diferencia =
                   tocada && resultado.valida
@@ -236,14 +241,14 @@ export function RecuentoNuevoPage() {
                       {fila.insumo.nombre}
                     </TableCell>
                     <TableCell>
-                      {ETIQUETA_PRESENTACION[fila.insumo.presentacion]}
+                      {t(ETIQUETA_PRESENTACION[fila.insumo.presentacion])}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {formatearCantidad(fila.stockActual)}
                     </TableCell>
                     <TableCell>
                       <Input
-                        aria-label={`Conteo de ${fila.insumo.nombre}`}
+                        aria-label={t('ariaConteoDe', { nombre: fila.insumo.nombre })}
                         inputMode="decimal"
                         value={texto}
                         aria-invalid={tocada && !resultado.valida}
@@ -279,14 +284,14 @@ export function RecuentoNuevoPage() {
       {sucursalId !== null && activos.length > 0 && (
         <div className="flex items-center justify-end gap-3">
           <span className="text-sm text-muted-foreground">
-            {lineas.length} {lineas.length === 1 ? 'línea' : 'líneas'} contadas
+            {t('lineasContadas', { count: lineas.length })}
           </span>
           <Button
             disabled={!puedeRevisar}
             onClick={() => setConfirmar(true)}
           >
             <ClipboardCheckIcon className="size-4" />
-            Revisar recuento
+            {t('accionRevisarRecuento')}
           </Button>
         </div>
       )}
@@ -294,9 +299,9 @@ export function RecuentoNuevoPage() {
       <ConfirmDialog
         open={confirmar}
         onOpenChange={setConfirmar}
-        title="Confirmar recuento"
-        description="Se fijará el stock al valor contado solo en las líneas con valor y no se puede deshacer; revisa las diferencias."
-        confirmText={crear.isPending ? 'Registrando…' : 'Confirmar recuento'}
+        title={t('confirmarRecuentoTitulo')}
+        description={t('confirmarRecuentoDescripcion')}
+        confirmText={crear.isPending ? t('registrando') : t('confirmarRecuentoBoton')}
         loading={crear.isPending}
         onConfirm={registrar}
       >
@@ -304,10 +309,10 @@ export function RecuentoNuevoPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Insumo</TableHead>
-                <TableHead className="text-right">Sistema</TableHead>
-                <TableHead className="text-right">Contado</TableHead>
-                <TableHead className="text-right">Diferencia</TableHead>
+                <TableHead>{t('columnaInsumo')}</TableHead>
+                <TableHead className="text-right">{t('columnaSistema')}</TableHead>
+                <TableHead className="text-right">{t('columnaContado')}</TableHead>
+                <TableHead className="text-right">{t('columnaDiferencia')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -331,8 +336,10 @@ export function RecuentoNuevoPage() {
           </Table>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          {formatearFechaHora(new Date())} · {lineas.length}{' '}
-          {lineas.length === 1 ? 'insumo' : 'insumos'}
+          {t('resumenConfirmacion', {
+            fecha: formatearFechaHora(new Date()),
+            count: lineas.length,
+          })}
         </p>
       </ConfirmDialog>
     </div>

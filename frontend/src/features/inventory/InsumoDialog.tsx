@@ -5,6 +5,7 @@
 // La validación aquí es una ayuda: el backend sigue siendo la autoridad y sus
 // errores (400/409) se muestran tal cual con `mensajeDeError`.
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -41,6 +42,8 @@ interface InsumoDialogProps {
 }
 
 export function InsumoDialog({ insumo, onClose }: InsumoDialogProps) {
+  const { t } = useTranslation('inventario')
+  const { t: tComun } = useTranslation('comun')
   const esEdicion = insumo != null
   const [nombre, setNombre] = useState(insumo?.nombre ?? '')
   const [presentacion, setPresentacion] = useState<PresentacionInsumo>(
@@ -51,7 +54,7 @@ export function InsumoDialog({ insumo, onClose }: InsumoDialogProps) {
   const crear = useCrearInsumo()
   const actualizar = useActualizarInsumo()
   const pendiente = crear.isPending || actualizar.isPending
-  const valido = mensajeNombre(nombre) === null
+  const valido = mensajeNombre(nombre, t) === null
 
   function guardar() {
     if (!valido) return
@@ -59,11 +62,11 @@ export function InsumoDialog({ insumo, onClose }: InsumoDialogProps) {
     const entrada = { nombre: nombre.trim(), presentacion }
     const opciones = {
       onSuccess: () => {
-        toast.success(esEdicion ? 'Insumo actualizado' : 'Insumo creado')
+        toast.success(t(esEdicion ? 'toastInsumoActualizado' : 'toastInsumoCreado'))
         onClose()
       },
       onError: (fallo: unknown) =>
-        setError(mensajeDeError(fallo, esEdicion ? 'editar' : 'crear')),
+        setError(mensajeDeError(fallo, esEdicion ? 'editar' : 'crear', t, tComun)),
     }
     if (esEdicion && insumo) {
       actualizar.mutate({ id: insumo.id, entrada }, opciones)
@@ -76,11 +79,8 @@ export function InsumoDialog({ insumo, onClose }: InsumoDialogProps) {
     <Dialog open onOpenChange={(abierto) => !abierto && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{esEdicion ? 'Editar insumo' : 'Nuevo insumo'}</DialogTitle>
-          <DialogDescription>
-            El insumo pertenece al catálogo global. Su stock se gestiona por
-            sucursal en la pantalla de inventario.
-          </DialogDescription>
+          <DialogTitle>{t(esEdicion ? 'tituloEditarInsumo' : 'tituloNuevoInsumo')}</DialogTitle>
+          <DialogDescription>{t('descripcionInsumoCatalogo')}</DialogDescription>
         </DialogHeader>
         <form
           id="form-insumo"
@@ -91,7 +91,7 @@ export function InsumoDialog({ insumo, onClose }: InsumoDialogProps) {
           }}
         >
           <div className="space-y-2">
-            <Label htmlFor="insumo-nombre">Nombre</Label>
+            <Label htmlFor="insumo-nombre">{t('nombreInsumo')}</Label>
             <Input
               id="insumo-nombre"
               value={nombre}
@@ -101,7 +101,7 @@ export function InsumoDialog({ insumo, onClose }: InsumoDialogProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="insumo-presentacion">Presentación</Label>
+            <Label htmlFor="insumo-presentacion">{t('columnaPresentacion')}</Label>
             <Select
               value={presentacion}
               onValueChange={(valor) =>
@@ -114,7 +114,7 @@ export function InsumoDialog({ insumo, onClose }: InsumoDialogProps) {
               <SelectContent>
                 {PRESENTACIONES_INSUMO.map((valor) => (
                   <SelectItem key={valor} value={valor}>
-                    {ETIQUETA_PRESENTACION[valor]}
+                    {t(ETIQUETA_PRESENTACION[valor])}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -123,21 +123,21 @@ export function InsumoDialog({ insumo, onClose }: InsumoDialogProps) {
 
           {error && (
             <Alert variant="destructive">
-              <AlertTitle>No se pudo guardar</AlertTitle>
+              <AlertTitle>{t('alertaNoSePudoGuardar')}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={pendiente}>
-            Cancelar
+            {tComun('botonCancelar')}
           </Button>
           <Button type="submit" form="form-insumo" disabled={pendiente || !valido}>
             {pendiente
-              ? 'Guardando…'
+              ? t('guardando')
               : esEdicion
-                ? 'Guardar cambios'
-                : 'Crear insumo'}
+                ? t('guardarCambios')
+                : t('crearInsumo')}
           </Button>
         </DialogFooter>
       </DialogContent>

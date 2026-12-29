@@ -7,6 +7,8 @@
 // Las cantidades (stock y mínimo) llegan como texto decimal ("12.50"). NUNCA se
 // opera con `number` en coma flotante: se convierten a céntimos enteros con
 // `aCentimos` para comparar y para calcular el nivel visual.
+import type { TFunction } from 'i18next'
+import type { ClaveInventario } from '@/i18n/types'
 import { aCentimos } from '@/lib/format/money'
 import type { EstadoStockInsumo, PresentacionInsumo } from '@/types/api'
 
@@ -19,17 +21,17 @@ export const PRESENTACIONES_INSUMO: readonly PresentacionInsumo[] = [
   'paquete_varias_unidades',
 ]
 
-export const ETIQUETA_PRESENTACION: Record<PresentacionInsumo, string> = {
-  paquete: 'Paquete',
-  bolsa: 'Bolsa',
-  caja: 'Caja',
-  unidad: 'Unidad',
-  paquete_varias_unidades: 'Paquete (varias unidades)',
+export const ETIQUETA_PRESENTACION: Record<PresentacionInsumo, ClaveInventario> = {
+  paquete: 'presentacionPaquete',
+  bolsa: 'presentacionBolsa',
+  caja: 'presentacionCaja',
+  unidad: 'presentacionUnidad',
+  paquete_varias_unidades: 'presentacionPaqueteVariasUnidades',
 }
 
-export const ETIQUETA_ESTADO_STOCK: Record<EstadoStockInsumo, string> = {
-  activo: 'Activo',
-  descontinuado: 'Descontinuado',
+export const ETIQUETA_ESTADO_STOCK: Record<EstadoStockInsumo, ClaveInventario> = {
+  activo: 'estadoActivo',
+  descontinuado: 'estadoDescontinuado',
 }
 
 export const LARGO_NOMBRE_INSUMO = { min: 2, max: 100 } as const
@@ -41,14 +43,15 @@ export const CANTIDAD_MAXIMA = 9999999999.99
 /** Mensaje de error del nombre, o `null` si es válido. */
 export function mensajeNombre(
   nombre: string,
+  t: TFunction<'inventario'>,
   limites: { min: number; max: number } = LARGO_NOMBRE_INSUMO,
 ): string | null {
   const limpio = nombre.trim()
   if (limpio.length < limites.min) {
-    return `El nombre debe tener al menos ${limites.min} caracteres.`
+    return t('validacionNombreMinimo', { min: limites.min })
   }
   if (limpio.length > limites.max) {
-    return `El nombre no puede exceder ${limites.max} caracteres.`
+    return t('validacionNombreMaximo', { max: limites.max })
   }
   return null
 }
@@ -66,13 +69,14 @@ export type ResultadoCantidad =
 export function validarCantidad(
   texto: string,
   { estrictoPositivo }: { estrictoPositivo: boolean },
+  t: TFunction<'inventario'>,
 ): ResultadoCantidad {
   const limpio = texto.trim()
 
   if (limpio === '' || !/^\d+(\.\d{1,2})?$/.test(limpio)) {
     return {
       valida: false,
-      mensaje: 'La cantidad debe ser un número con hasta 2 decimales.',
+      mensaje: t('validacionCantidadFormato'),
     }
   }
 
@@ -80,16 +84,16 @@ export function validarCantidad(
   if (!Number.isFinite(valor)) {
     return {
       valida: false,
-      mensaje: 'La cantidad debe ser un número con hasta 2 decimales.',
+      mensaje: t('validacionCantidadFormato'),
     }
   }
   if (estrictoPositivo && valor <= 0) {
-    return { valida: false, mensaje: 'La cantidad debe ser mayor que 0.' }
+    return { valida: false, mensaje: t('validacionCantidadPositiva') }
   }
   if (valor > CANTIDAD_MAXIMA) {
     return {
       valida: false,
-      mensaje: `La cantidad no puede exceder ${CANTIDAD_MAXIMA}.`,
+      mensaje: t('validacionCantidadMaxima', { maxima: CANTIDAD_MAXIMA }),
     }
   }
 
@@ -124,10 +128,10 @@ export function estadoNivel(
   return stockC <= minimoC ? 'bajo' : 'normal'
 }
 
-export const ETIQUETA_NIVEL: Record<EstadoNivel, string> = {
-  descontinuado: 'Descontinuado',
-  bajo: 'Bajo mínimo',
-  normal: 'Normal',
+export const ETIQUETA_NIVEL: Record<EstadoNivel, ClaveInventario> = {
+  descontinuado: 'nivelDescontinuado',
+  bajo: 'nivelBajo',
+  normal: 'nivelNormal',
 }
 
 /**
@@ -155,10 +159,10 @@ export function signoVariacion(cantidad: string): SignoVariacion {
   return 'sin-cambio'
 }
 
-export const ETIQUETA_VARIACION: Record<SignoVariacion, string> = {
-  aumento: 'Aumento',
-  disminucion: 'Disminución',
-  'sin-cambio': 'Sin cambio',
+export const ETIQUETA_VARIACION: Record<SignoVariacion, ClaveInventario> = {
+  aumento: 'variacionAumento',
+  disminucion: 'variacionDisminucion',
+  'sin-cambio': 'variacionSinCambio',
 }
 
 /** Texto decimal con dos decimales a partir de céntimos enteros ("-1.50"). */

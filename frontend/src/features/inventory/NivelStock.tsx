@@ -2,6 +2,7 @@
 // respecto del mínimo. La barra se cuantiza a pasos de 5% porque el sistema de
 // diseño prohíbe los estilos inline; las clases de ancho existen literalmente
 // para que Tailwind las genere.
+import { useTranslation } from 'react-i18next'
 import { cn } from 'cn'
 import { StatusPill, type TonoStatusPill } from '@/components/shared/StatusPill'
 import {
@@ -57,6 +58,7 @@ interface NivelStockProps {
 
 /** Estado y nivel visual del stock de un insumo en una sucursal. */
 export function NivelStock({ stock, minimo, estado }: NivelStockProps) {
+  const { t } = useTranslation('inventario')
   const nivel = estadoNivel(stock, minimo, estado)
   const porcentaje = porcentajeNivel(stock, minimo)
   const indice = Math.max(0, Math.min(20, Math.round(porcentaje / 5)))
@@ -64,7 +66,7 @@ export function NivelStock({ stock, minimo, estado }: NivelStockProps) {
   return (
     <div className="flex w-full max-w-xs flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <StatusPill tono={TONO[nivel]}>{ETIQUETA_NIVEL[nivel]}</StatusPill>
+        <StatusPill tono={TONO[nivel]}>{t(ETIQUETA_NIVEL[nivel])}</StatusPill>
         <span className="text-xs font-semibold text-muted-foreground tabular-nums">
           {porcentaje}%
         </span>
@@ -79,7 +81,10 @@ export function NivelStock({ stock, minimo, estado }: NivelStockProps) {
         />
       </div>
       <span className="text-xs text-muted-foreground tabular-nums">
-        {formatearCantidad(stock)} / mínimo {formatearCantidad(minimo)}
+        {t('stockSobreMinimo', {
+          stock: formatearCantidad(stock),
+          minimo: formatearCantidad(minimo),
+        })}
       </span>
     </div>
   )

@@ -44,7 +44,5 @@
   "copiarContrasena": "Copy password",
   "contrasenaCopiada": "Password copied",
   "errorCopiarContrasena": "Could not copy the password.",
-  "errorCopiarNavegador": "Could not copy in your browser.",
-  "idiomaEspanol": "Spanish",
-  "idiomaIngles": "English"
+  "errorCopiarNavegador": "Could not copy in your browser."
 }

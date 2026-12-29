@@ -5,6 +5,7 @@
 // línea. El Admin ve todas las sucursales y puede filtrar; el Gerente, las
 // suyas (el backend acota el alcance).
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { PlusIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -34,6 +35,8 @@ function idCorto(id: string): string {
 }
 
 export function RecuentosPage() {
+  const { t } = useTranslation('inventario')
+  const { t: tComun } = useTranslation('comun')
   const navegar = useNavigate()
   const { usuario, permisos } = useAuth()
   const esAdmin = usuario?.rol === 'Admin'
@@ -69,14 +72,14 @@ export function RecuentosPage() {
   const columnas: Column<RecuentoApi>[] = [
     {
       key: 'createdAt',
-      header: 'Fecha',
+      header: tComun('fecha'),
       cell: (fila) => formatearFechaHora(fila.createdAt),
     },
     ...(esAdmin
       ? [
           {
             key: 'sucursal',
-            header: 'Sucursal',
+            header: tComun('sucursal'),
             cell: (fila: RecuentoApi) =>
               nombresSucursal.get(fila.sucursalId) ?? idCorto(fila.sucursalId),
           } satisfies Column<RecuentoApi>,
@@ -84,7 +87,7 @@ export function RecuentosPage() {
       : []),
     {
       key: 'usuario',
-      header: 'Usuario',
+      header: t('columnaUsuario'),
       cell: (fila) => (
         <span title={fila.usuarioId}>{idCorto(fila.usuarioId)}</span>
       ),
@@ -101,7 +104,7 @@ export function RecuentosPage() {
                 size="sm"
                 onClick={() => setDetalleId(fila.id)}
               >
-                Ver detalle
+                {t('accionVerDetalle')}
               </Button>
             ),
           } satisfies Column<RecuentoApi>,
@@ -112,13 +115,13 @@ export function RecuentosPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Recuentos"
-        description="Historial de conteos físicos y sus ajustes de stock"
+        title={t('tituloRecuentos')}
+        description={t('descripcionRecuentos')}
         actions={
           puedeRecuento ? (
             <Button onClick={() => navegar('/inventory/recuentos/nuevo')}>
               <PlusIcon className="size-4" />
-              Nuevo recuento
+              {t('accionNuevoRecuento')}
             </Button>
           ) : undefined
         }
@@ -128,7 +131,7 @@ export function RecuentosPage() {
         <Card>
           <CardContent className="pt-6">
             <div className="max-w-sm space-y-2">
-              <Label htmlFor="recuentos-sucursal">Sucursal</Label>
+              <Label htmlFor="recuentos-sucursal">{tComun('sucursal')}</Label>
               <Select
                 value={sucursalAdmin}
                 onValueChange={(valor) => {
@@ -140,7 +143,7 @@ export function RecuentosPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="todas">Todas</SelectItem>
+                  <SelectItem value="todas">{tComun('filtroTodas')}</SelectItem>
                   {(sucursales.data ?? []).map((sucursal) => (
                     <SelectItem key={sucursal.id} value={sucursal.id}>
                       {sucursal.nombre}
@@ -157,15 +160,19 @@ export function RecuentosPage() {
         columns={columnas}
         data={recuentos.data?.data ?? []}
         isLoading={recuentos.isLoading}
-        error={recuentos.error ? mensajeDeError(recuentos.error, 'recuento') : null}
+        error={
+          recuentos.error
+            ? mensajeDeError(recuentos.error, 'recuento', t, tComun)
+            : null
+        }
         onRetry={() => void recuentos.refetch()}
         page={page}
         pageSize={PAGE_SIZE}
         total={recuentos.data?.total}
         onPageChange={setPage}
         getRowId={(fila) => fila.id}
-        emptyTitle="Sin recuentos"
-        emptyDescription="Aún no se ha registrado ningún conteo físico en el alcance actual."
+        emptyTitle={t('vacioSinRecuentos')}
+        emptyDescription={t('vacioSinRecuentosDescripcion')}
       />
 
       {detalleId !== null && (

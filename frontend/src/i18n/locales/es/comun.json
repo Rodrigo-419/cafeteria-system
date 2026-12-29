@@ -44,7 +44,5 @@
   "copiarContrasena": "Copiar contraseña",
   "contrasenaCopiada": "Contraseña copiada",
   "errorCopiarContrasena": "No se pudo copiar la contraseña.",
-  "errorCopiarNavegador": "No se pudo copiar en tu navegador.",
-  "idiomaEspanol": "Español",
-  "idiomaIngles": "English"
+  "errorCopiarNavegador": "No se pudo copiar en tu navegador."
 }

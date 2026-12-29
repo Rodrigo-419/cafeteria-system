@@ -6,6 +6,7 @@
 // - Editar el mínimo y dar de alta requiere `inventario.minimo.editar`;
 //   registrar entradas requiere `inventario.registrar`.
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   CircleCheckIcon,
   PackageIcon,
@@ -52,6 +53,8 @@ const PAGE_SIZE = 20
 type DialogoStock = StockInsumoApi | null | 'nuevo'
 
 export function InventarioPage() {
+  const { t } = useTranslation('inventario')
+  const { t: tComun } = useTranslation('comun')
   const { usuario, permisos } = useAuth()
   const esAdmin = usuario?.rol === 'Admin'
   const puedeRegistrar = tienePermiso(permisos, 'inventario.registrar')
@@ -105,17 +108,17 @@ export function InventarioPage() {
   const columnas: Column<StockInsumoApi>[] = [
     {
       key: 'insumo',
-      header: 'Insumo',
+      header: t('columnaInsumo'),
       cell: (fila) => <span className="font-medium">{fila.insumo.nombre}</span>,
     },
     {
       key: 'presentacion',
-      header: 'Presentación',
-      cell: (fila) => ETIQUETA_PRESENTACION[fila.insumo.presentacion],
+      header: t('columnaPresentacion'),
+      cell: (fila) => t(ETIQUETA_PRESENTACION[fila.insumo.presentacion]),
     },
     {
       key: 'stockActual',
-      header: 'Stock actual',
+      header: t('columnaStockActual'),
       className: 'text-right tabular-nums',
       cell: (fila) => (
         <span
@@ -131,18 +134,18 @@ export function InventarioPage() {
     },
     {
       key: 'stockMinimo',
-      header: 'Stock mínimo',
+      header: t('columnaStockMinimo'),
       className: 'text-right tabular-nums',
       cell: (fila) => formatearCantidad(fila.stockMinimo),
     },
     {
       key: 'estado',
-      header: 'Estado',
+      header: tComun('estado'),
       cell: (fila) => <EstadoStockBadge estado={fila.estado} />,
     },
     {
       key: 'nivel',
-      header: 'Nivel',
+      header: t('columnaNivel'),
       cell: (fila) => (
         <NivelStock
           stock={fila.stockActual}
@@ -166,7 +169,7 @@ export function InventarioPage() {
                     onClick={() => setEntrada(fila)}
                   >
                     <PackagePlusIcon className="size-4" />
-                    Registrar entrada
+                    {t('accionRegistrarEntrada')}
                   </Button>
                 )}
                 {puedeConfigurar && (
@@ -176,7 +179,7 @@ export function InventarioPage() {
                     onClick={() => setConfig(fila)}
                   >
                     <PencilIcon className="size-4" />
-                    Configurar
+                    {t('accionConfigurar')}
                   </Button>
                 )}
               </div>
@@ -189,8 +192,8 @@ export function InventarioPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Inventario"
-        description="Stock, mínimos y entradas por sucursal"
+        title={t('tituloInventario')}
+        description={t('descripcionInventario')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <BotonExportar conjunto="stock" />
@@ -202,13 +205,13 @@ export function InventarioPage() {
                     onClick={() => setConfig('nuevo')}
                   >
                     <PlusIcon className="size-4" />
-                    Añadir insumo
+                    {t('accionAnadirInsumo')}
                   </Button>
                 )}
                 {puedeRegistrar && (
                   <Button onClick={() => setEntrada('nuevo')}>
                     <PackagePlusIcon className="size-4" />
-                    Registrar entrada
+                    {t('accionRegistrarEntrada')}
                   </Button>
                 )}
               </>
@@ -220,23 +223,23 @@ export function InventarioPage() {
       {sucursalId && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <StatCard
-            title="Total registrado"
+            title={t('kpiTotalRegistrado')}
             icon={PackageIcon}
             value={resumen.total ?? '—'}
-            hint="Insumos dados de alta en la sucursal"
+            hint={t('kpiTotalRegistradoPista')}
           />
           <StatCard
-            title="Normal"
+            title={t('kpiNormal')}
             icon={CircleCheckIcon}
             value={normales ?? '—'}
-            hint="Insumos por encima del mínimo"
+            hint={t('kpiNormalPista')}
           />
           <StatCard
-            title="Bajo mínimo"
+            title={t('kpiBajoMinimo')}
             icon={TriangleAlertIcon}
             tone="warning"
             value={resumen.bajoMinimo ?? '—'}
-            hint="Requieren reposición"
+            hint={t('kpiBajoMinimoPista')}
           />
         </div>
       )}
@@ -245,7 +248,7 @@ export function InventarioPage() {
         <CardContent className="grid gap-3 pt-6 sm:grid-cols-2 lg:grid-cols-4">
           {esAdmin && (
             <div className="space-y-2">
-              <Label htmlFor="inventario-sucursal">Sucursal</Label>
+              <Label htmlFor="inventario-sucursal">{tComun('sucursal')}</Label>
               <Select
                 value={sucursalSeleccionada}
                 onValueChange={(valor) => {
@@ -254,7 +257,7 @@ export function InventarioPage() {
                 }}
               >
                 <SelectTrigger id="inventario-sucursal">
-                  <SelectValue placeholder="Selecciona una sucursal" />
+                  <SelectValue placeholder={t('placeholderSeleccionaSucursal')} />
                 </SelectTrigger>
                 <SelectContent>
                   {(sucursales.data ?? []).map((sucursal) => (
@@ -268,17 +271,17 @@ export function InventarioPage() {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="inventario-busqueda">Buscar</Label>
+            <Label htmlFor="inventario-busqueda">{tComun('buscar')}</Label>
             <Input
               id="inventario-busqueda"
               value={texto}
-              placeholder="Nombre del insumo…"
+              placeholder={t('placeholderNombreInsumo')}
               onChange={(evento) => setTexto(evento.target.value)}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="inventario-estado">Estado</Label>
+            <Label htmlFor="inventario-estado">{tComun('estado')}</Label>
             <Select
               value={estado}
               onValueChange={(valor) => {
@@ -290,12 +293,12 @@ export function InventarioPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="todos">Todos</SelectItem>
+                <SelectItem value="todos">{tComun('filtroTodos')}</SelectItem>
                 <SelectItem value="activo">
-                  {ETIQUETA_ESTADO_STOCK.activo}
+                  {t(ETIQUETA_ESTADO_STOCK.activo)}
                 </SelectItem>
                 <SelectItem value="descontinuado">
-                  {ETIQUETA_ESTADO_STOCK.descontinuado}
+                  {t(ETIQUETA_ESTADO_STOCK.descontinuado)}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -311,7 +314,7 @@ export function InventarioPage() {
               }}
             >
               <TriangleAlertIcon className="size-4" />
-              Solo bajo mínimo
+              {t('filtroSoloBajoMinimo')}
               {resumen.bajoMinimo != null ? ` (${resumen.bajoMinimo})` : ''}
             </Button>
           </div>
@@ -320,23 +323,23 @@ export function InventarioPage() {
 
       {sucursalId === null ? (
         <EmptyState
-          title="Selecciona una sucursal"
-          description="Elige una sucursal para consultar y gestionar su inventario."
+          title={t('vacioSeleccionaSucursal')}
+          description={t('vacioSeleccionaSucursalInventario')}
         />
       ) : (
         <DataTable
           columns={columnas}
           data={stock.data?.data ?? []}
           isLoading={stock.isLoading}
-          error={stock.error ? mensajeDeError(stock.error, 'stock') : null}
+          error={stock.error ? mensajeDeError(stock.error, 'stock', t, tComun) : null}
           onRetry={() => void stock.refetch()}
           page={page}
           pageSize={PAGE_SIZE}
           total={stock.data?.total}
           onPageChange={setPage}
           getRowId={(fila) => fila.id}
-          emptyTitle="Sin insumos en la sucursal"
-          emptyDescription="Añade insumos del catálogo para empezar a llevar su stock."
+          emptyTitle={t('vacioSinInsumosSucursal')}
+          emptyDescription={t('vacioSinInsumosSucursalDescripcion')}
         />
       )}
 

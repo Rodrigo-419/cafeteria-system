@@ -4,6 +4,7 @@
 // descontinuar el insumo: las gestiona el backend. Aunque el permiso se llame
 // `alertas.ver_resolver`, no existe ruta para resolverlas a mano.
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Card, CardContent } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import {
@@ -21,13 +22,19 @@ import { formatearFechaHora } from '@/lib/format/dates'
 import { ETIQUETA_PRESENTACION, formatearCantidad } from './presentacion'
 import { mensajeDeError } from './mensajes'
 import { useAlertas, useSucursales } from './queries'
-import type { AlertaStockApi, EstadoAlertaStock } from '@/types/api'
+import type {
+  AlertaStockApi,
+  EstadoAlertaStock,
+  PresentacionInsumo,
+} from '@/types/api'
 
 const PAGE_SIZE = 20
 
 type FiltroEstado = EstadoAlertaStock | 'todas'
 
 export function AlertasPage() {
+  const { t } = useTranslation('inventario')
+  const { t: tComun } = useTranslation('comun')
   const { usuario } = useAuth()
   const esAdmin = usuario?.rol === 'Admin'
 
@@ -59,25 +66,27 @@ export function AlertasPage() {
   const columnas: Column<AlertaStockApi>[] = [
     {
       key: 'insumo',
-      header: 'Insumo',
+      header: t('columnaInsumo'),
       cell: (alerta) => (
         <span className="font-medium">{alerta.insumoSucursal.insumo.nombre}</span>
       ),
     },
     {
       key: 'presentacion',
-      header: 'Presentación',
-      cell: (alerta) =>
-        ETIQUETA_PRESENTACION[
-          alerta.insumoSucursal.insumo
-            .presentacion as keyof typeof ETIQUETA_PRESENTACION
-        ] ?? alerta.insumoSucursal.insumo.presentacion,
+      header: t('columnaPresentacion'),
+      cell: (alerta) => {
+        const clave =
+          ETIQUETA_PRESENTACION[
+            alerta.insumoSucursal.insumo.presentacion as PresentacionInsumo
+          ]
+        return clave ? t(clave) : alerta.insumoSucursal.insumo.presentacion
+      },
     },
     ...(esAdmin
       ? [
           {
             key: 'sucursal',
-            header: 'Sucursal',
+            header: tComun('sucursal'),
             cell: (alerta: AlertaStockApi) =>
               nombreSucursal(alerta.insumoSucursal.sucursalId),
           } satisfies Column<AlertaStockApi>,
@@ -85,28 +94,28 @@ export function AlertasPage() {
       : []),
     {
       key: 'stockActual',
-      header: 'Stock actual',
+      header: t('columnaStockActual'),
       className: 'text-right tabular-nums',
       cell: (alerta) => formatearCantidad(alerta.insumoSucursal.stockActual),
     },
     {
       key: 'stockMinimo',
-      header: 'Stock mínimo',
+      header: t('columnaStockMinimo'),
       className: 'text-right tabular-nums',
       cell: (alerta) => formatearCantidad(alerta.insumoSucursal.stockMinimo),
     },
     {
       key: 'estado',
-      header: 'Estado',
+      header: tComun('estado'),
       cell: (alerta) => (
         <StatusPill tono={alerta.estado === 'abierta' ? 'warning' : 'success'}>
-          {alerta.estado === 'abierta' ? 'Abierta' : 'Resuelta'}
+          {t(alerta.estado === 'abierta' ? 'estadoAlertaAbierta' : 'estadoAlertaResuelta')}
         </StatusPill>
       ),
     },
     {
       key: 'createdAt',
-      header: 'Abierta',
+      header: t('columnaAbierta'),
       cell: (alerta) => (
         <span className="text-muted-foreground">
           {formatearFechaHora(alerta.createdAt)}
@@ -115,7 +124,7 @@ export function AlertasPage() {
     },
     {
       key: 'fechaResuelta',
-      header: 'Resuelta',
+      header: t('columnaResuelta'),
       cell: (alerta) => (
         <span className="text-muted-foreground">
           {alerta.fechaResuelta ? formatearFechaHora(alerta.fechaResuelta) : '—'}
@@ -127,14 +136,14 @@ export function AlertasPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Alertas de stock"
-        description="Insumos en o por debajo del mínimo de su sucursal"
+        title={t('tituloAlertas')}
+        description={t('descripcionAlertas')}
       />
 
       <Card>
         <CardContent className="grid gap-3 pt-6 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="alertas-estado">Estado</Label>
+            <Label htmlFor="alertas-estado">{tComun('estado')}</Label>
             <Select
               value={estado}
               onValueChange={(valor) => {
@@ -146,16 +155,16 @@ export function AlertasPage() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="abierta">Abiertas</SelectItem>
-                <SelectItem value="resuelta">Resueltas</SelectItem>
-                <SelectItem value="todas">Todas</SelectItem>
+                <SelectItem value="abierta">{t('filtroAbiertas')}</SelectItem>
+                <SelectItem value="resuelta">{t('filtroResueltas')}</SelectItem>
+                <SelectItem value="todas">{tComun('filtroTodas')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {esAdmin && (
             <div className="space-y-2">
-              <Label htmlFor="alertas-sucursal">Sucursal</Label>
+              <Label htmlFor="alertas-sucursal">{tComun('sucursal')}</Label>
               <Select
                 value={sucursalAdmin}
                 onValueChange={(valor) => {
@@ -164,7 +173,7 @@ export function AlertasPage() {
                 }}
               >
                 <SelectTrigger id="alertas-sucursal">
-                  <SelectValue placeholder="Todas las sucursales" />
+                  <SelectValue placeholder={t('placeholderTodasSucursales')} />
                 </SelectTrigger>
                 <SelectContent>
                   {(sucursales.data ?? []).map((sucursal) => (
@@ -183,15 +192,15 @@ export function AlertasPage() {
         columns={columnas}
         data={data?.data ?? []}
         isLoading={isLoading}
-        error={error ? mensajeDeError(error, 'alertas') : null}
+        error={error ? mensajeDeError(error, 'alertas', t, tComun) : null}
         onRetry={() => void refetch()}
         page={page}
         pageSize={PAGE_SIZE}
         total={data?.total}
         onPageChange={setPage}
         getRowId={(alerta) => alerta.id}
-        emptyTitle="Sin alertas"
-        emptyDescription="No hay alertas para el filtro seleccionado."
+        emptyTitle={t('vacioSinAlertas')}
+        emptyDescription={t('vacioSinAlertasFiltro')}
       />
     </div>
   )

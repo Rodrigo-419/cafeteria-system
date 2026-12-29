@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import authEn from './locales/en/auth.json'
 import comunEn from './locales/en/comun.json'
 import exportacionesEn from './locales/en/exportaciones.json'
+import inventarioEn from './locales/en/inventario.json'
 import layoutEn from './locales/en/layout.json'
 import menuEn from './locales/en/menu.json'
 import panelEn from './locales/en/panel.json'
@@ -9,6 +10,7 @@ import ventasEn from './locales/en/ventas.json'
 import authEs from './locales/es/auth.json'
 import comunEs from './locales/es/comun.json'
 import exportacionesEs from './locales/es/exportaciones.json'
+import inventarioEs from './locales/es/inventario.json'
 import layoutEs from './locales/es/layout.json'
 import menuEs from './locales/es/menu.json'
 import panelEs from './locales/es/panel.json'
@@ -43,6 +45,7 @@ const pares = [
   ['panel', panelEs, panelEn],
   ['ventas', ventasEs, ventasEn],
   ['exportaciones', exportacionesEs, exportacionesEn],
+  ['inventario', inventarioEs, inventarioEn],
 ] as const
 
 for (const [espacio, es, en] of pares) {

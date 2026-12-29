@@ -3,7 +3,9 @@
 // El backend responde con mensajes precisos (unicidad, borrado con stock,
 // insumo no dado de alta o descontinuado, fuera de alcance). Se prioriza el
 // mensaje del servidor cuando aporta detalle y, si no, se cae a un texto por
-// código HTTP.
+// código HTTP. Los textos generados en el frontend pasan por `t()`; los del
+// servidor se muestran tal cual.
+import type { TFunction } from 'i18next'
 import { ApiError } from '@/lib/api/errors'
 
 export type ContextoInventario =
@@ -18,8 +20,6 @@ export type ContextoInventario =
   | 'recuento'
   | 'movimiento'
 
-const GENERICO = 'No se pudo conectar con el servidor. Inténtalo de nuevo.'
-
 function textoDelServidor(error: ApiError): string | null {
   const mensaje = error.mensajes.join(' ').trim()
   return mensaje.length > 0 ? mensaje : null
@@ -29,44 +29,46 @@ function textoDelServidor(error: ApiError): string | null {
 export function mensajeDeError(
   error: unknown,
   contexto: ContextoInventario,
+  t: TFunction<'inventario'>,
+  tComun: TFunction<'comun'>,
 ): string {
   if (!(error instanceof ApiError)) {
-    return GENERICO
+    return tComun('sinConexion')
   }
 
   const delServidor = textoDelServidor(error)
 
   switch (error.status) {
     case 400:
-      return delServidor ?? 'Los datos enviados no son válidos.'
+      return delServidor ?? t('errorSolicitudInvalida')
     case 403:
       if (contexto === 'crear' || contexto === 'editar' || contexto === 'eliminar') {
-        return delServidor ?? 'No tienes permiso para editar el catálogo de insumos.'
+        return delServidor ?? t('errorNoPermisoCatalogo')
       }
       if (contexto === 'recuento') {
-        return delServidor ?? 'No tienes permiso para gestionar recuentos.'
+        return delServidor ?? t('errorNoPermisoRecuentos')
       }
       if (contexto === 'movimiento') {
-        return delServidor ?? 'No tienes permiso para ver los movimientos.'
+        return delServidor ?? t('errorNoPermisoMovimientos')
       }
-      return delServidor ?? 'No tienes permiso para gestionar el inventario.'
+      return delServidor ?? t('errorNoPermisoInventario')
     case 404:
       if (
         contexto === 'stock' ||
         contexto === 'configurar' ||
         contexto === 'entrada'
       ) {
-        return delServidor ?? 'La sucursal o el insumo no está dentro de tu alcance.'
+        return delServidor ?? t('errorFueraAlcanceStock')
       }
       if (contexto === 'recuento') {
-        return delServidor ?? 'El recuento no existe o está fuera de tu alcance.'
+        return delServidor ?? t('errorRecuentoFueraAlcance')
       }
-      return 'El recurso ya no existe o está fuera de tu alcance.'
+      return t('errorRecursoFueraAlcance')
     case 409:
       // Unicidad de nombres, borrado con stock o insumo descontinuado: el
       // servidor lo explica.
-      return delServidor ?? 'La operación entra en conflicto con el estado actual.'
+      return delServidor ?? t('errorConflictoEstado')
     default:
-      return delServidor ?? `Error ${error.status}`
+      return delServidor ?? t('errorEstado', { status: error.status })
   }
 }
