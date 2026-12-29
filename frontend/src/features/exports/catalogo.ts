@@ -8,6 +8,13 @@
 // Si en el backend cambia un conjunto, su etiqueta, su permiso de lectura o si
 // pasa a exigir rango, hay que sincronizar este archivo. La interfaz nunca
 // inventa conjuntos ni escribe topes de filas: esos valores son del servidor.
+//
+// Las etiquetas y descripciones son claves del espacio `exportaciones`: se
+// traducen al leerlas (getters) o mediante `etiquetaConjuntoExport`, nunca al
+// cargar el módulo, porque el idioma puede cambiar en ejecución.
+import type { TFunction } from 'i18next'
+import i18n from '@/i18n'
+import type { ClaveExportaciones } from '@/i18n/types'
 import type { CodigoPermiso } from '@/lib/permissions/permissions'
 
 export type ClaveConjuntoExport =
@@ -35,8 +42,12 @@ export type AreaExport =
 
 export interface DefinicionConjuntoExport {
   clave: ClaveConjuntoExport
-  etiqueta: string
-  descripcion: string
+  claveEtiqueta: ClaveExportaciones
+  claveDescripcion: ClaveExportaciones
+  /** Etiqueta en el idioma activo; se resuelve al leerla. */
+  readonly etiqueta: string
+  /** Descripción en el idioma activo; se resuelve al leerla. */
+  readonly descripcion: string
   /** Permiso de lectura que exige el conjunto (además de `usuarios.crear_editar`). */
   permisoLectura: CodigoPermiso
   /** `true` si el backend exige `filtros.desde` y `filtros.hasta`. */
@@ -46,16 +57,64 @@ export interface DefinicionConjuntoExport {
 
 export interface AreaExportacion {
   clave: AreaExport
-  etiqueta: string
+  claveEtiqueta: ClaveExportaciones
+  /** Etiqueta en el idioma activo; se resuelve al leerla. */
+  readonly etiqueta: string
+}
+
+function tExportaciones(
+  clave: ClaveExportaciones,
+  t?: TFunction<'exportaciones'>,
+): string {
+  return t ? t(clave) : i18n.t(clave, { ns: 'exportaciones' })
+}
+
+/** Etiqueta traducida de un conjunto en el momento de la llamada. */
+export function etiquetaConjuntoExport(
+  clave: string | null | undefined,
+  t?: TFunction<'exportaciones'>,
+): string | null {
+  const definicion = definicionDeConjunto(clave)
+  return definicion ? tExportaciones(definicion.claveEtiqueta, t) : null
 }
 
 /** Orden de las áreas en la pantalla de exportaciones. */
 export const AREAS_EXPORTACION: readonly AreaExportacion[] = [
-  { clave: 'ventas', etiqueta: 'Ventas y precios' },
-  { clave: 'inventario', etiqueta: 'Inventario' },
-  { clave: 'personal', etiqueta: 'Personal y turnos' },
-  { clave: 'asistencia', etiqueta: 'Asistencia' },
-  { clave: 'sistema', etiqueta: 'Sistema y reportes' },
+  {
+    clave: 'ventas',
+    claveEtiqueta: 'areaVentas',
+    get etiqueta() {
+      return tExportaciones('areaVentas')
+    },
+  },
+  {
+    clave: 'inventario',
+    claveEtiqueta: 'areaInventario',
+    get etiqueta() {
+      return tExportaciones('areaInventario')
+    },
+  },
+  {
+    clave: 'personal',
+    claveEtiqueta: 'areaPersonal',
+    get etiqueta() {
+      return tExportaciones('areaPersonal')
+    },
+  },
+  {
+    clave: 'asistencia',
+    claveEtiqueta: 'areaAsistencia',
+    get etiqueta() {
+      return tExportaciones('areaAsistencia')
+    },
+  },
+  {
+    clave: 'sistema',
+    claveEtiqueta: 'areaSistema',
+    get etiqueta() {
+      return tExportaciones('areaSistema')
+    },
+  },
 ]
 
 /**
@@ -67,112 +126,196 @@ export const AREAS_EXPORTACION: readonly AreaExportacion[] = [
 export const CONJUNTOS_EXPORTACION: readonly DefinicionConjuntoExport[] = [
   {
     clave: 'ventas',
-    etiqueta: 'Ventas',
-    descripcion: 'Ventas del rango con vendedor, método, estado y total.',
+    claveEtiqueta: 'conjuntoVentas',
+    claveDescripcion: 'conjuntoVentasDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoVentas')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoVentasDescripcion')
+    },
     permisoLectura: 'ventas.ver',
     exigeRango: true,
     area: 'ventas',
   },
   {
     clave: 'carta',
-    etiqueta: 'Carta y precios',
-    descripcion: 'Ofertas de la carta con producto, variante, precio y estado.',
+    claveEtiqueta: 'conjuntoCarta',
+    claveDescripcion: 'conjuntoCartaDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoCarta')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoCartaDescripcion')
+    },
     permisoLectura: 'productos.ver',
     exigeRango: false,
     area: 'ventas',
   },
   {
     clave: 'stock',
-    etiqueta: 'Stock',
-    descripcion: 'Stock actual y mínimo de cada insumo por sucursal.',
+    claveEtiqueta: 'conjuntoStock',
+    claveDescripcion: 'conjuntoStockDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoStock')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoStockDescripcion')
+    },
     permisoLectura: 'insumos.ver',
     exigeRango: false,
     area: 'inventario',
   },
   {
     clave: 'movimientos',
-    etiqueta: 'Movimientos de inventario',
-    descripcion: 'Entradas y ajustes de inventario del rango.',
+    claveEtiqueta: 'conjuntoMovimientos',
+    claveDescripcion: 'conjuntoMovimientosDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoMovimientos')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoMovimientosDescripcion')
+    },
     permisoLectura: 'inventario.registrar',
     exigeRango: true,
     area: 'inventario',
   },
   {
     clave: 'empleados',
-    etiqueta: 'Empleados',
-    descripcion: 'Personal con usuario, cargo, sucursal y estado.',
+    claveEtiqueta: 'conjuntoEmpleados',
+    claveDescripcion: 'conjuntoEmpleadosDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoEmpleados')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoEmpleadosDescripcion')
+    },
     permisoLectura: 'empleados.crear_editar',
     exigeRango: false,
     area: 'personal',
   },
   {
     clave: 'turnos',
-    etiqueta: 'Turnos',
-    descripcion: 'Turnos fijos y variables con horario y días.',
+    claveEtiqueta: 'conjuntoTurnos',
+    claveDescripcion: 'conjuntoTurnosDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoTurnos')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoTurnosDescripcion')
+    },
     permisoLectura: 'turnos.editar',
     exigeRango: false,
     area: 'personal',
   },
   {
     clave: 'asignaciones',
-    etiqueta: 'Asignaciones de turnos',
-    descripcion: 'Turnos asignados a cada colaborador y su vigencia.',
+    claveEtiqueta: 'conjuntoAsignaciones',
+    claveDescripcion: 'conjuntoAsignacionesDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoAsignaciones')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoAsignacionesDescripcion')
+    },
     permisoLectura: 'turnos.editar',
     exigeRango: false,
     area: 'personal',
   },
   {
     clave: 'asistencia',
-    etiqueta: 'Asistencia',
-    descripcion: 'Marcaciones del rango con tipo, estado y corrección.',
+    claveEtiqueta: 'conjuntoAsistencia',
+    claveDescripcion: 'conjuntoAsistenciaDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoAsistencia')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoAsistenciaDescripcion')
+    },
     permisoLectura: 'asistencia.ver',
     exigeRango: true,
     area: 'asistencia',
   },
   {
     clave: 'faltas',
-    etiqueta: 'Faltas',
-    descripcion: 'Faltas del rango con empleado, sucursal y días de turno.',
+    claveEtiqueta: 'conjuntoFaltas',
+    claveDescripcion: 'conjuntoFaltasDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoFaltas')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoFaltasDescripcion')
+    },
     permisoLectura: 'asistencia.ver',
     exigeRango: true,
     area: 'asistencia',
   },
   {
     clave: 'equipos',
-    etiqueta: 'Equipos',
-    descripcion: 'Equipos por sucursal con tipo, estado y observaciones.',
+    claveEtiqueta: 'conjuntoEquipos',
+    claveDescripcion: 'conjuntoEquiposDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoEquipos')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoEquiposDescripcion')
+    },
     permisoLectura: 'equipo.ver',
     exigeRango: false,
     area: 'sistema',
   },
   {
     clave: 'usuarios',
-    etiqueta: 'Usuarios',
-    descripcion: 'Cuentas con rol, sucursal y estado.',
+    claveEtiqueta: 'conjuntoUsuarios',
+    claveDescripcion: 'conjuntoUsuariosDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoUsuarios')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoUsuariosDescripcion')
+    },
     permisoLectura: 'usuarios.crear_editar',
     exigeRango: false,
     area: 'sistema',
   },
   {
     clave: 'sucursales',
-    etiqueta: 'Sucursales',
-    descripcion: 'Sucursales con dirección y teléfono.',
+    claveEtiqueta: 'conjuntoSucursales',
+    claveDescripcion: 'conjuntoSucursalesDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoSucursales')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoSucursalesDescripcion')
+    },
     permisoLectura: 'sucursales.ver',
     exigeRango: false,
     area: 'sistema',
   },
   {
     clave: 'reporte',
-    etiqueta: 'Reporte comparativo',
-    descripcion: 'Comparativo por sucursal del rango: ventas, inventario y faltas.',
+    claveEtiqueta: 'conjuntoReporte',
+    claveDescripcion: 'conjuntoReporteDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoReporte')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoReporteDescripcion')
+    },
     permisoLectura: 'reportes.comparativos.ver',
     exigeRango: true,
     area: 'sistema',
   },
   {
     clave: 'auditoria',
-    etiqueta: 'Auditoría',
-    descripcion: 'Eventos de auditoría con acción, entidad y autor.',
+    claveEtiqueta: 'conjuntoAuditoria',
+    claveDescripcion: 'conjuntoAuditoriaDescripcion',
+    get etiqueta() {
+      return tExportaciones('conjuntoAuditoria')
+    },
+    get descripcion() {
+      return tExportaciones('conjuntoAuditoriaDescripcion')
+    },
     permisoLectura: 'usuarios.crear_editar',
     exigeRango: false,
     area: 'sistema',

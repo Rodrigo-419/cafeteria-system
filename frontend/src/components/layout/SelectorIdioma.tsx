@@ -14,6 +14,7 @@ import { cambiarIdioma, type Idioma } from '@/i18n'
  */
 export function SelectorIdioma() {
   const { t, i18n } = useTranslation('layout')
+  const { t: tComun } = useTranslation('comun')
 
   if (import.meta.env.VITE_SELECTOR_IDIOMA !== 'true') return null
 
@@ -31,8 +32,8 @@ export function SelectorIdioma() {
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="es">Español</SelectItem>
-        <SelectItem value="en">English</SelectItem>
+        <SelectItem value="es">{tComun('idiomaEspanol')}</SelectItem>
+        <SelectItem value="en">{tComun('idiomaIngles')}</SelectItem>
       </SelectContent>
     </Select>
   )

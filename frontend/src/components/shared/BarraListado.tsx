@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SearchIcon, SlidersHorizontalIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -40,10 +41,11 @@ export function BarraListado({
   filtrosActivos = 0,
   accionPrimaria,
 }: BarraListadoProps) {
+  const { t } = useTranslation('comun')
   const [panelAbierto, setPanelAbierto] = useState(false)
   const idPanel = useId()
   const idBusqueda = busqueda?.id ?? `${idPanel}-busqueda`
-  const etiquetaBusqueda = busqueda?.label ?? 'Buscar'
+  const etiquetaBusqueda = busqueda?.label ?? t('buscar')
 
   return (
     <Card>
@@ -80,11 +82,13 @@ export function BarraListado({
                 onClick={() => setPanelAbierto((abierto) => !abierto)}
               >
                 <SlidersHorizontalIcon className="size-4" />
-                Filtros
+                {t('botonFiltros')}
                 {filtrosActivos > 0 && (
                   <Badge
                     variant="secondary"
-                    aria-label={`${filtrosActivos} filtros activos`}
+                    aria-label={t('filtrosActivos', {
+                      count: filtrosActivos,
+                    })}
                   >
                     {filtrosActivos}
                   </Badge>
@@ -98,7 +102,7 @@ export function BarraListado({
           <div
             id={idPanel}
             role="group"
-            aria-label="Filtros del listado"
+            aria-label={t('filtrosDelListado')}
             className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2 lg:grid-cols-3"
           >
             {filtros}

@@ -5,6 +5,7 @@
 // directamente; si le falta o no es válido, abre `/exports` con el conjunto
 // (y las fechas disponibles) preseleccionados para que el usuario lo complete.
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { DownloadIcon, LoaderCircleIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -34,6 +35,8 @@ export function BotonExportar({
   hasta = '',
   className,
 }: BotonExportarProps) {
+  const { t } = useTranslation('exportaciones')
+  const { t: tComun } = useTranslation('comun')
   const { permisos } = useAuth()
   const navigate = useNavigate()
   const { generando, anuncio, error, exportar, cancelar } = useExportacion()
@@ -61,12 +64,16 @@ export function BotonExportar({
 
   const abrePantalla =
     definicion.exigeRango &&
-    validarRangoExportacion(desde, hasta, diaDeNegocioLima(new Date())) !==
-      null
+    validarRangoExportacion(
+      desde,
+      hasta,
+      diaDeNegocioLima(new Date()),
+      t,
+    ) !== null
 
   const etiquetaExportar = abrePantalla
-    ? `Exportar ${definicion.etiqueta}: elegir rango en Exportaciones`
-    : `Exportar ${definicion.etiqueta} en Excel`
+    ? t('ariaElegirRango', { etiqueta: definicion.etiqueta })
+    : t('ariaExportarExcelBoton', { etiqueta: definicion.etiqueta })
 
   const irAPantalla = () => {
     const parametros = new URLSearchParams({ conjunto: definicion.clave })
@@ -83,6 +90,7 @@ export function BotonExportar({
         desde,
         hasta,
         diaDeNegocioLima(new Date()),
+        t,
       )
       if (fallo) {
         irAPantalla()
@@ -114,19 +122,21 @@ export function BotonExportar({
               variant="outline"
               size="sm"
               disabled
-              aria-label={`Exportando ${definicion.etiqueta}`}
+              aria-label={t('ariaExportando', {
+                etiqueta: definicion.etiqueta,
+              })}
             >
               <LoaderCircleIcon className="animate-spin" aria-hidden="true" />
-              Exportando…
+              {t('botonExportando')}
             </Button>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={cancelar}
-              aria-label="Cancelar exportación"
+              aria-label={t('cancelarExportacion')}
             >
-              Cancelar
+              {tComun('botonCancelar')}
             </Button>
           </>
         ) : (
@@ -140,7 +150,9 @@ export function BotonExportar({
             title={abrePantalla ? etiquetaExportar : undefined}
           >
             <DownloadIcon aria-hidden="true" />
-            {abrePantalla ? 'Exportar…' : 'Exportar'}
+            {abrePantalla
+              ? t('botonExportarPendiente')
+              : t('botonExportar')}
           </Button>
         )}
       </div>

@@ -4,6 +4,8 @@
 // America/Lima, rango inclusivo, `hasta >= desde`, máximo 92 días y ninguna
 // fecha futura. El máximo de días es una regla del servidor que la interfaz
 // puede anticipar; los topes de filas NO se replican aquí.
+import type { TFunction } from 'i18next'
+import i18n from '@/i18n'
 import { ApiError, esErrorNoAutorizado } from '@/lib/api/errors'
 import { esFechaLocalValida } from '@/lib/format/dates'
 import { CONJUNTOS_EXPORTACION } from './catalogo'
@@ -44,43 +46,37 @@ export function validarRangoExportacion(
   desde: string,
   hasta: string,
   hoy: string,
+  t: TFunction<'exportaciones'>,
 ): ErrorRangoExportacion | null {
   if (desde === '' && hasta === '') {
-    return {
-      mensaje: 'Selecciona la fecha de inicio y la fecha de fin.',
-      campo: 'desde',
-    }
+    return { mensaje: t('validacionRangoAmbos'), campo: 'desde' }
   }
   if (desde === '') {
-    return { mensaje: 'Selecciona la fecha de inicio.', campo: 'desde' }
+    return { mensaje: t('validacionDesdeRequerida'), campo: 'desde' }
   }
   if (hasta === '') {
-    return { mensaje: 'Selecciona la fecha de fin.', campo: 'hasta' }
+    return { mensaje: t('validacionHastaRequerida'), campo: 'hasta' }
   }
   if (!esFechaLocalValida(desde)) {
-    return { mensaje: 'Ingresa una fecha de inicio válida.', campo: 'desde' }
+    return { mensaje: t('validacionDesdeInvalida'), campo: 'desde' }
   }
   if (!esFechaLocalValida(hasta)) {
-    return { mensaje: 'Ingresa una fecha de fin válida.', campo: 'hasta' }
+    return { mensaje: t('validacionHastaInvalida'), campo: 'hasta' }
   }
   if (desde > hoy) {
-    return {
-      mensaje: 'La fecha de inicio no puede ser futura.',
-      campo: 'desde',
-    }
+    return { mensaje: t('validacionDesdeFutura'), campo: 'desde' }
   }
   if (hasta > hoy) {
-    return { mensaje: 'La fecha de fin no puede ser futura.', campo: 'hasta' }
+    return { mensaje: t('validacionHastaFutura'), campo: 'hasta' }
   }
   if (hasta < desde) {
-    return {
-      mensaje: 'La fecha de fin no puede ser anterior a la fecha de inicio.',
-      campo: 'hasta',
-    }
+    return { mensaje: t('validacionHastaAntesDesde'), campo: 'hasta' }
   }
   if (diasDelRango(desde, hasta) > MAXIMO_DIAS_RANGO_EXPORTACION) {
     return {
-      mensaje: `El rango no puede superar ${MAXIMO_DIAS_RANGO_EXPORTACION} días.`,
+      mensaje: t('validacionRangoMaximo', {
+        maximo: MAXIMO_DIAS_RANGO_EXPORTACION,
+      }),
       campo: 'desde',
     }
   }
@@ -89,13 +85,20 @@ export function validarRangoExportacion(
 
 /**
  * Sustituye las claves técnicas entre comillas de un mensaje del servidor por
- * su etiqueta en español (p. ej. `"ventas"` → `"Ventas"`). No altera cifras:
+ * su etiqueta legible (p. ej. `"ventas"` → `"Ventas"`). No altera cifras:
  * los topes siguen viniendo del servidor y no se escriben en la interfaz.
+ *
+ * Los mensajes del backend llegan en español, así que las etiquetas de sustitución
+ * se resuelven en español (se lee `t` al llamar, nunca al cargar el módulo).
  */
 export function humanizarMensajeExportacion(mensaje: string): string {
+  const tEs = i18n.getFixedT('es', 'exportaciones')
   let texto = mensaje
   for (const definicion of CONJUNTOS_EXPORTACION) {
-    texto = texto.replaceAll(`"${definicion.clave}"`, `"${definicion.etiqueta}"`)
+    texto = texto.replaceAll(
+      `"${definicion.clave}"`,
+      `"${tEs(definicion.claveEtiqueta)}"`,
+    )
   }
   return texto
 }
@@ -107,7 +110,10 @@ export function humanizarMensajeExportacion(mensaje: string): string {
  * aplicación. Los 5xx y los fallos de red usan un texto neutro para no exponer
  * detalles técnicos. Los mensajes del servidor en español se conservan.
  */
-export function mensajeExportacion(error: unknown): string | null {
+export function mensajeExportacion(
+  error: unknown,
+  t: TFunction<'exportaciones'>,
+): string | null {
   if (esErrorNoAutorizado(error)) {
     return null
   }
@@ -118,13 +124,10 @@ export function mensajeExportacion(error: unknown): string | null {
     ).trim()
 
     if (error.status === 403) {
-      return (
-        mensaje ||
-        'No tienes permiso para exportar este conjunto.'
-      )
+      return mensaje || t('errorSinPermisoExportar')
     }
     if (error.status === 404) {
-      return mensaje || 'El conjunto solicitado no está disponible.'
+      return mensaje || t('errorConjuntoNoDisponible')
     }
     if (error.status === 400 || error.status === 413 || error.status === 429) {
       if (mensaje !== '' && !/^Error \d{3}$/.test(mensaje)) {
@@ -133,7 +136,7 @@ export function mensajeExportacion(error: unknown): string | null {
     }
   }
 
-  return 'No se pudo generar el archivo. Inténtalo de nuevo.'
+  return t('errorGenerarArchivo')
 }
 
 /** `true` si la petición se canceló de forma intencional. */

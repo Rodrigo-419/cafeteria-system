@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { MoreHorizontalIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -52,8 +53,9 @@ export interface AccionesFilaProps {
 export function AccionesFila({
   principal,
   acciones = [],
-  etiquetaMenu = 'Más acciones',
+  etiquetaMenu,
 }: AccionesFilaProps) {
+  const { t } = useTranslation('comun')
   const [pendiente, setPendiente] = useState<AccionFila | null>(null)
 
   if (!principal && acciones.length === 0) return null
@@ -98,7 +100,7 @@ export function AccionesFila({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={etiquetaMenu}
+                aria-label={etiquetaMenu ?? t('masAcciones')}
               >
                 <MoreHorizontalIcon className="size-4" />
               </Button>

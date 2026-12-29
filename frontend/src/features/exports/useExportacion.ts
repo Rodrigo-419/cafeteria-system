@@ -4,6 +4,8 @@
 // reintenta y no debe reutilizar datos de una consulta. Cada llamada crea su
 // propio `AbortController` para que el usuario pueda cancelar sin ver un error.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import {
   exportarConjunto as solicitarConjunto,
@@ -24,8 +26,11 @@ import { esCancelacion, mensajeExportacion } from './presentacion'
 export const TIEMPO_MAXIMO_EXPORTACION_MS = 90_000
 
 /** Mensaje visible cuando se agota la espera máxima. */
-export const MENSAJE_TIEMPO_EXPORTACION =
-  'La exportación tardó más de 90 segundos y se canceló. Inténtalo de nuevo.'
+export function mensajeTiempoExportacion(
+  t: TFunction<'exportaciones'>,
+): string {
+  return t('mensajeTiempo')
+}
 
 export interface SolicitudExportacionConEtiqueta extends SolicitudExportacion {
   /** Nombre visible del conjunto para los avisos. */
@@ -33,6 +38,7 @@ export interface SolicitudExportacionConEtiqueta extends SolicitudExportacion {
 }
 
 export function useExportacion() {
+  const { t } = useTranslation('exportaciones')
   const [generando, setGenerando] = useState(false)
   const [nombreActual, setNombreActual] = useState<string | null>(null)
   const [anuncio, setAnuncio] = useState('')
@@ -74,7 +80,7 @@ export function useExportacion() {
       setGenerando(true)
       setNombreActual(etiqueta)
       setError(null)
-      setAnuncio(`Generando ${etiqueta}…`)
+      setAnuncio(t('generando', { nombre: etiqueta }))
 
       // El plazo se cumple aunque el servidor no conteste: no se espera a que
       // el `fetch` reaccione al `abort`.
@@ -88,9 +94,9 @@ export function useExportacion() {
         if (!montado.current) return
         setGenerando(false)
         setNombreActual(null)
-        setError(MENSAJE_TIEMPO_EXPORTACION)
+        setError(mensajeTiempoExportacion(t))
         setAnuncio('')
-        toast.error(MENSAJE_TIEMPO_EXPORTACION)
+        toast.error(mensajeTiempoExportacion(t))
       }, TIEMPO_MAXIMO_EXPORTACION_MS)
 
       try {
@@ -99,8 +105,10 @@ export function useExportacion() {
         if (controlador.current !== control || !montado.current) return false
 
         descargarArchivo(archivo.blob, archivo.nombreArchivo)
-        setAnuncio(`Archivo ${archivo.nombreArchivo} descargado.`)
-        toast.success('Exportación lista', {
+        setAnuncio(
+          t('anuncioDescargado', { nombre: archivo.nombreArchivo }),
+        )
+        toast.success(t('toastListo'), {
           description: archivo.nombreArchivo,
         })
         return true
@@ -108,7 +116,7 @@ export function useExportacion() {
         if (controlador.current !== control || !montado.current) return false
         if (control.signal.aborted || esCancelacion(fallo)) return false
 
-        const mensaje = mensajeExportacion(fallo)
+        const mensaje = mensajeExportacion(fallo, t)
         if (mensaje === null) {
           // 401: el proveedor de sesión ya cerró la sesión.
           setAnuncio('')
@@ -130,7 +138,7 @@ export function useExportacion() {
         }
       }
     },
-    [limpiarTemporizador],
+    [limpiarTemporizador, t],
   )
 
   const exportar = useCallback(
@@ -142,8 +150,8 @@ export function useExportacion() {
   )
 
   const exportarLibro = useCallback((): Promise<boolean> => {
-    return ejecutar('el libro completo', (signal) => solicitarLibro(signal))
-  }, [ejecutar])
+    return ejecutar(t('libroCompleto'), (signal) => solicitarLibro(signal))
+  }, [ejecutar, t])
 
   /**
    * Cancela la exportación en curso.
@@ -162,8 +170,8 @@ export function useExportacion() {
     setGenerando(false)
     setNombreActual(null)
     setError(null)
-    setAnuncio('Exportación cancelada.')
-  }, [limpiarTemporizador])
+    setAnuncio(t('anuncioCancelada'))
+  }, [limpiarTemporizador, t])
 
   return {
     generando,

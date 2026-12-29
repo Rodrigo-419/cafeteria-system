@@ -8,6 +8,7 @@
 // completo no admite filtros en el contrato actual: los conjuntos de actividad
 // usan el rango por defecto del servidor y la pantalla lo advierte.
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import {
   AlertTriangleIcon,
@@ -48,15 +49,18 @@ import {
 } from './presentacion'
 import { useExportacion } from './useExportacion'
 
-const CONJUNTOS_CON_RANGO = CONJUNTOS_EXPORTACION.filter(
-  (definicion) => definicion.exigeRango,
-)
-  .map((definicion) => definicion.etiqueta)
-  .join(', ')
-
 export function ExportacionesPage() {
+  const { t } = useTranslation('exportaciones')
+  const { t: tComun } = useTranslation('comun')
   const { permisos } = useAuth()
   const visibles = useMemo(() => conjuntosVisibles(permisos), [permisos])
+  const conjuntosConRango = useMemo(
+    () =>
+      CONJUNTOS_EXPORTACION.filter((definicion) => definicion.exigeRango)
+        .map((definicion) => t(definicion.claveEtiqueta))
+        .join(', '),
+    [t],
+  )
 
   const [parametros] = useSearchParams()
   const conjuntoParametro = parametros.get('conjunto')
@@ -78,7 +82,7 @@ export function ExportacionesPage() {
 
   const validacion =
     desde !== '' && hasta !== ''
-      ? validarRangoExportacion(desde, hasta, hoy)
+      ? validarRangoExportacion(desde, hasta, hoy, t)
       : null
   const errorRango = errorRangoManual ?? validacion?.mensaje ?? null
 
@@ -136,7 +140,7 @@ export function ExportacionesPage() {
 
     let filtros: { desde: string; hasta: string } | undefined
     if (definicion.exigeRango) {
-      const fallo = validarRangoExportacion(desde, hasta, hoy)
+      const fallo = validarRangoExportacion(desde, hasta, hoy, t)
       if (fallo) {
         setErrorRangoManual(fallo.mensaje)
         enfocarCampo(fallo.campo)
@@ -176,8 +180,8 @@ export function ExportacionesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Exportaciones"
-        description="Descarga los datos que puedes leer en Excel o CSV."
+        title={t('tituloExportaciones')}
+        description={t('descripcionExportaciones')}
         titleRef={tituloRef}
         titleTabIndex={-1}
       />
@@ -185,10 +189,11 @@ export function ExportacionesPage() {
       {preseleccionadoDef && (
         <Alert>
           <InfoIcon aria-hidden="true" />
-          <AlertTitle>Conjunto preseleccionado</AlertTitle>
+          <AlertTitle>{t('tituloPreseleccionado')}</AlertTitle>
           <AlertDescription>
-            {preseleccionadoDef.etiqueta} está listo para exportar. Revisa el
-            rango de fechas si lo necesita.
+            {t('descripcionPreseleccionado', {
+              etiqueta: preseleccionadoDef.etiqueta,
+            })}
           </AlertDescription>
         </Alert>
       )}
@@ -207,14 +212,18 @@ export function ExportacionesPage() {
                   tabIndex={-1}
                   className="text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
-                  Generando {nombreActual ?? 'el archivo'}…
+                  {t('generando', {
+                    nombre: nombreActual ?? t('archivoGenerico'),
+                  })}
                 </p>
               </div>
 
               <div
                 role="progressbar"
-                aria-label="Progreso de la exportación"
-                aria-valuetext={`Generando ${nombreActual ?? 'el archivo'}`}
+                aria-label={t('progresoExportacion')}
+                aria-valuetext={t('generandoValor', {
+                  nombre: nombreActual ?? t('archivoGenerico'),
+                })}
               >
                 <Skeleton className="h-1.5 w-full" />
               </div>
@@ -224,9 +233,9 @@ export function ExportacionesPage() {
                 variant="outline"
                 size="sm"
                 onClick={cancelar}
-                aria-label="Cancelar exportación"
+                aria-label={t('cancelarExportacion')}
               >
-                Cancelar
+                {tComun('botonCancelar')}
               </Button>
             </CardContent>
           </Card>
@@ -250,7 +259,7 @@ export function ExportacionesPage() {
           className="outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <AlertTriangleIcon aria-hidden="true" />
-          <AlertTitle>No se pudo exportar</AlertTitle>
+          <AlertTitle>{t('tituloErrorExportar')}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -262,18 +271,18 @@ export function ExportacionesPage() {
               className="size-5 text-primary"
               aria-hidden="true"
             />
-            Rango de fechas
+            {t('tituloRangoFechas')}
           </CardTitle>
           <CardDescription>
-            Solo se aplica a los conjuntos de actividad. Los días se cuentan en
-            la hora de Lima y el rango no puede superar{' '}
-            {MAXIMO_DIAS_RANGO_EXPORTACION} días.
+            {t('descripcionRangoFechas', {
+              maximo: MAXIMO_DIAS_RANGO_EXPORTACION,
+            })}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="exportacion-desde">Desde</Label>
+              <Label htmlFor="exportacion-desde">{t('rangoDesde')}</Label>
               <Input
                 id="exportacion-desde"
                 ref={desdeRef}
@@ -287,7 +296,7 @@ export function ExportacionesPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="exportacion-hasta">Hasta</Label>
+              <Label htmlFor="exportacion-hasta">{t('rangoHasta')}</Label>
               <Input
                 id="exportacion-hasta"
                 ref={hastaRef}
@@ -303,13 +312,16 @@ export function ExportacionesPage() {
           </div>
 
           <p id="rango-ayuda" className="text-xs text-muted-foreground">
-            Hoy es {formatearDiaLocal(hoy)}. Se aplica a: {CONJUNTOS_CON_RANGO}.
+            {t('ayudaRango', {
+              hoy: formatearDiaLocal(hoy),
+              conjuntos: conjuntosConRango,
+            })}
           </p>
 
           {errorRango && (
             <Alert variant="destructive" id="rango-error">
               <AlertTriangleIcon aria-hidden="true" />
-              <AlertTitle>Rango no válido</AlertTitle>
+              <AlertTitle>{t('tituloRangoNoValido')}</AlertTitle>
               <AlertDescription>{errorRango}</AlertDescription>
             </Alert>
           )}
@@ -321,30 +333,25 @@ export function ExportacionesPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <FilesIcon className="size-5 text-primary" aria-hidden="true" />
-              Libro completo
+              {t('tituloLibroCompleto')}
             </CardTitle>
             <CardDescription>
-              Un solo archivo Excel con una hoja por conjunto y una hoja de
-              Metadatos.
+              {t('descripcionLibroCompleto')}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="space-y-1 text-sm text-muted-foreground">
-              <p>Incluye solo los conjuntos que puedes leer.</p>
-              <p>
-                El libro completo no admite rango: los conjuntos de actividad
-                usan el rango por defecto del servidor. Para un rango concreto,
-                expórtalos por separado.
-              </p>
+              <p>{t('libroIncluye')}</p>
+              <p>{t('libroNota')}</p>
             </div>
             <Button
               type="button"
               onClick={alExportarLibro}
               disabled={generando || visibles.length === 0}
-              aria-label="Generar libro completo en Excel"
+              aria-label={t('libroAria')}
             >
               <DownloadIcon aria-hidden="true" />
-              Descargar Excel
+              {t('libroBoton')}
             </Button>
           </CardContent>
         </Card>
@@ -353,10 +360,10 @@ export function ExportacionesPage() {
       <section aria-labelledby="titulo-conjuntos" className="space-y-3">
         <div className="space-y-1">
           <h2 id="titulo-conjuntos" className="text-lg font-semibold">
-            Conjuntos
+            {t('tituloConjuntos')}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Elige Excel o CSV en cada conjunto que necesites.
+            {t('descripcionConjuntos')}
           </p>
         </div>
 

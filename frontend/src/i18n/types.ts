@@ -1,6 +1,7 @@
 import 'i18next'
 import type auth from './locales/es/auth.json'
 import type comun from './locales/es/comun.json'
+import type exportaciones from './locales/es/exportaciones.json'
 import type layout from './locales/es/layout.json'
 import type menu from './locales/es/menu.json'
 import type panel from './locales/es/panel.json'
@@ -21,6 +22,7 @@ declare module 'i18next' {
       layout: typeof layout
       panel: typeof panel
       ventas: typeof ventas
+      exportaciones: typeof exportaciones
     }
   }
 }
@@ -31,3 +33,6 @@ export type ClaveMenu = keyof typeof menu
 /** Claves de los módulos traducidos en la Fase 2. */
 export type ClavePanel = keyof typeof panel
 export type ClaveVentas = keyof typeof ventas
+
+/** Claves del módulo de exportaciones. */
+export type ClaveExportaciones = keyof typeof exportaciones

@@ -11,7 +11,7 @@
 // "Rol: Empleado → Gerente", "Precio: S/ 10.00 → S/ 12.50", nunca JSON crudo.
 import { aCentimos, formatearMoneda } from '@/lib/format/money'
 import { esFechaLocalValida } from '@/lib/format/dates'
-import { definicionDeConjunto } from '@/features/exports/catalogo'
+import { etiquetaConjuntoExport } from '@/features/exports/catalogo'
 import type { AccionAuditoria, DetalleAuditoriaApi } from '@/types/api'
 
 // --------------------------------------------------------------- áreas
@@ -538,7 +538,7 @@ function esDetalleExportacion(
 
 /** Etiqueta del catálogo de exportaciones; `null` si la clave es desconocida. */
 function etiquetaDeConjuntoExport(clave: string): string | null {
-  return definicionDeConjunto(clave)?.etiqueta ?? null
+  return etiquetaConjuntoExport(clave)
 }
 
 /** "del DD mmm AAAA al DD mmm AAAA" con los días locales del rango. */

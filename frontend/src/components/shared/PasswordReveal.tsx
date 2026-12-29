@@ -1,6 +1,7 @@
 // Campo de solo lectura para mostrar una contraseña temporal con botón de
 // copiar. No persiste nada: el valor vive en el estado del padre y se descarta
 // al desmontar el diálogo que lo muestra.
+import { useTranslation } from 'react-i18next'
 import { CopyIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -16,16 +17,18 @@ interface PasswordRevealProps {
 export function PasswordReveal({
   id,
   valor,
-  etiquetaCopiar = 'Copiar contraseña',
+  etiquetaCopiar,
 }: PasswordRevealProps) {
+  const { t } = useTranslation('comun')
+
   function copiar() {
     if (!navigator.clipboard?.writeText) {
-      toast.error('No se pudo copiar en tu navegador.')
+      toast.error(t('errorCopiarNavegador'))
       return
     }
     void navigator.clipboard.writeText(valor).then(
-      () => toast.success('Contraseña copiada'),
-      () => toast.error('No se pudo copiar la contraseña.'),
+      () => toast.success(t('contrasenaCopiada')),
+      () => toast.error(t('errorCopiarContrasena')),
     )
   }
 
@@ -37,7 +40,7 @@ export function PasswordReveal({
         variant="outline"
         size="icon"
         onClick={copiar}
-        aria-label={etiquetaCopiar}
+        aria-label={etiquetaCopiar ?? t('copiarContrasena')}
       >
         <CopyIcon className="size-4" />
       </Button>

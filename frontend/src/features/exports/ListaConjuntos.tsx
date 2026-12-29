@@ -4,6 +4,7 @@
 // contenedor qué conjunto y formato se eligió. Se usa tanto en la pantalla de
 // exportaciones como en sus pruebas de estado vacío.
 import type { Ref } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -34,11 +35,13 @@ export function ListaConjuntos({
   onExportar,
   refPreseleccionado,
 }: ListaConjuntosProps) {
+  const { t } = useTranslation('exportaciones')
+
   if (conjuntos.length === 0) {
     return (
       <EmptyState
-        title="Sin conjuntos disponibles"
-        description="No tienes permiso de lectura para ningún conjunto exportable."
+        title={t('listaVacioTitulo')}
+        description={t('listaVacioDescripcion')}
       />
     )
   }
@@ -62,7 +65,7 @@ export function ListaConjuntos({
             id={`area-exportacion-${area.clave}`}
             className="text-sm font-semibold tracking-wide text-muted-foreground uppercase"
           >
-            {area.etiqueta}
+            {t(area.claveEtiqueta)}
           </h2>
 
           <Card className="gap-0 py-0">
@@ -70,6 +73,7 @@ export function ListaConjuntos({
               {delArea.map((definicion) => {
                 const estaPreseleccionado =
                   preseleccionado === definicion.clave
+                const etiqueta = t(definicion.claveEtiqueta)
                 return (
                   <li
                     key={definicion.clave}
@@ -82,15 +86,15 @@ export function ListaConjuntos({
                     )}
                   >
                     <div className="min-w-0 space-y-1">
-                      <h3 className="font-medium">{definicion.etiqueta}</h3>
+                      <h3 className="font-medium">{etiqueta}</h3>
                       <p className="text-sm text-muted-foreground">
-                        {definicion.descripcion}
+                        {t(definicion.claveDescripcion)}
                       </p>
                     </div>
 
                     <div
                       role="group"
-                      aria-label={`Acciones para ${definicion.etiqueta}`}
+                      aria-label={t('listaAcciones', { etiqueta })}
                       className="flex shrink-0 items-center gap-2"
                     >
                       <Button
@@ -103,20 +107,20 @@ export function ListaConjuntos({
                         variant="outline"
                         size="sm"
                         disabled={generando}
-                        aria-label={`Exportar ${definicion.etiqueta} a Excel`}
+                        aria-label={t('listaExportarExcel', { etiqueta })}
                         onClick={() => onExportar(definicion, 'xlsx')}
                       >
-                        Excel
+                        {t('botonExcel')}
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         disabled={generando}
-                        aria-label={`Exportar ${definicion.etiqueta} a CSV`}
+                        aria-label={t('listaExportarCsv', { etiqueta })}
                         onClick={() => onExportar(definicion, 'csv')}
                       >
-                        CSV
+                        {t('botonCsv')}
                       </Button>
                     </div>
                   </li>
