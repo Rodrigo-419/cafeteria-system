@@ -3,6 +3,7 @@
 // El backend responde con mensajes precisos (unicidad, borrado con
 // dependencias, rango de precio). Se prioriza el mensaje del servidor cuando
 // aporta detalle y, si no, se cae a un texto por código HTTP.
+import type { TFunction } from 'i18next'
 import { ApiError } from '@/lib/api/errors'
 
 export type ContextoProductos =
@@ -13,8 +14,6 @@ export type ContextoProductos =
   | 'eliminar'
   | 'precio'
 
-const GENERICO = 'No se pudo conectar con el servidor. Inténtalo de nuevo.'
-
 function textoDelServidor(error: ApiError): string | null {
   const mensaje = error.mensajes.join(' ').trim()
   return mensaje.length > 0 ? mensaje : null
@@ -24,30 +23,32 @@ function textoDelServidor(error: ApiError): string | null {
 export function mensajeDeError(
   error: unknown,
   contexto: ContextoProductos,
+  t: TFunction<'productos'>,
+  tComun: TFunction<'comun'>,
 ): string {
   if (!(error instanceof ApiError)) {
-    return GENERICO
+    return tComun('sinConexion')
   }
 
   const delServidor = textoDelServidor(error)
 
   switch (error.status) {
     case 400:
-      return delServidor ?? 'Los datos enviados no son válidos.'
+      return delServidor ?? t('errorDatosInvalidos')
     case 403:
       if (contexto === 'precio' || contexto === 'carta') {
-        return delServidor ?? 'No tienes permiso para gestionar los precios.'
+        return delServidor ?? t('errorSinPermisoPrecios')
       }
-      return delServidor ?? 'No tienes permiso para editar el catálogo.'
+      return delServidor ?? t('errorSinPermisoCatalogo')
     case 404:
       if (contexto === 'precio' || contexto === 'carta') {
-        return delServidor ?? 'La sucursal o el producto no está dentro de tu alcance.'
+        return delServidor ?? t('errorFueraAlcancePrecios')
       }
-      return 'El recurso ya no existe o está fuera de tu alcance.'
+      return t('errorRecursoNoExiste')
     case 409:
       // Unicidad de nombres o borrado con dependencias: el servidor lo explica.
-      return delServidor ?? 'La operación entra en conflicto con el estado actual.'
+      return delServidor ?? t('errorConflictoEstado')
     default:
-      return delServidor ?? `Error ${error.status}`
+      return delServidor ?? t('errorEstado', { status: error.status })
   }
 }

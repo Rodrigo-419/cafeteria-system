@@ -2,6 +2,7 @@
 // (productos, categorías y variantes). Todo es de alcance del Admin por el
 // permiso `productos.catalogo.editar`; el backend valida igualmente cada acción.
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PencilIcon, PlusIcon, TrashIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -60,13 +61,14 @@ function DialogoEliminar({
   onCerrar: () => void
   onConfirmar: () => void
 }) {
+  const { t } = useTranslation('productos')
   return (
     <ConfirmDialog
       open
       onOpenChange={(abierto) => !abierto && onCerrar()}
       title={titulo}
       description={descripcion}
-      confirmText="Eliminar"
+      confirmText={t('accionEliminar')}
       destructive
       loading={pendiente}
       onConfirm={onConfirmar}
@@ -74,7 +76,7 @@ function DialogoEliminar({
     >
       {error && (
         <Alert variant="destructive">
-          <AlertTitle>No se pudo eliminar</AlertTitle>
+          <AlertTitle>{t('alertaNoSePudoEliminar')}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -85,6 +87,8 @@ function DialogoEliminar({
 // ------------------------------------------------------------- productos
 
 function ListadoProductos({ puedeEditar }: { puedeEditar: boolean }) {
+  const { t } = useTranslation('productos')
+  const { t: tComun } = useTranslation('comun')
   const [page, setPage] = useState(1)
   const [texto, setTexto] = useState('')
   const [q, setQ] = useState('')
@@ -121,19 +125,19 @@ function ListadoProductos({ puedeEditar }: { puedeEditar: boolean }) {
   const columnas: Column<ProductoApi>[] = [
     {
       key: 'nombre',
-      header: 'Producto',
+      header: t('columnaProducto'),
       cell: (producto) => (
         <span className="font-medium">{producto.nombre}</span>
       ),
     },
     {
       key: 'categoria',
-      header: 'Categoría',
+      header: t('columnaCategoria'),
       cell: (producto) => producto.categoria.nombre,
     },
     {
       key: 'descripcion',
-      header: 'Descripción',
+      header: t('columnaDescripcion'),
       cell: (producto) => (
         <span className="text-muted-foreground">
           {producto.descripcion ?? '—'}
@@ -155,12 +159,12 @@ function ListadoProductos({ puedeEditar }: { puedeEditar: boolean }) {
                     onClick={() => setDialogoProducto({ producto })}
                   >
                     <PencilIcon className="size-4" />
-                    Editar
+                    {t('accionEditar')}
                   </Button>
                 }
                 acciones={[
                   {
-                    etiqueta: 'Eliminar',
+                    etiqueta: t('accionEliminar'),
                     icono: <TrashIcon className="size-4" />,
                     destructiva: true,
                     onSelect: () => {
@@ -183,12 +187,12 @@ function ListadoProductos({ puedeEditar }: { puedeEditar: boolean }) {
           id: 'producto-busqueda',
           value: texto,
           onChange: setTexto,
-          placeholder: 'Nombre del producto…',
+          placeholder: t('placeholderNombreProducto'),
         }}
         filtrosActivos={Number(categoriaId !== 'todas')}
         filtros={
           <div className="space-y-2">
-            <Label htmlFor="producto-filtro-categoria">Categoría</Label>
+            <Label htmlFor="producto-filtro-categoria">{t('columnaCategoria')}</Label>
             <Select
               value={categoriaId}
               onValueChange={(valor) => {
@@ -200,7 +204,7 @@ function ListadoProductos({ puedeEditar }: { puedeEditar: boolean }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="todas">Todas</SelectItem>
+                <SelectItem value="todas">{t('filtroTodas')}</SelectItem>
                 {(categorias.data ?? []).map((categoria) => (
                   <SelectItem key={categoria.id} value={categoria.id}>
                     {categoria.nombre}
@@ -214,7 +218,7 @@ function ListadoProductos({ puedeEditar }: { puedeEditar: boolean }) {
           puedeEditar ? (
             <Button onClick={() => setDialogoProducto('crear')}>
               <PlusIcon className="size-4" />
-              Nuevo producto
+              {t('accionNuevoProducto')}
             </Button>
           ) : undefined
         }
@@ -224,15 +228,15 @@ function ListadoProductos({ puedeEditar }: { puedeEditar: boolean }) {
         columns={columnas}
         data={data?.data ?? []}
         isLoading={isLoading}
-        error={error ? mensajeDeError(error, 'catalogo') : null}
+        error={error ? mensajeDeError(error, 'catalogo', t, tComun) : null}
         onRetry={() => void refetch()}
         page={page}
         pageSize={PAGE_SIZE}
         total={data?.total}
         onPageChange={setPage}
         getRowId={(producto) => producto.id}
-        emptyTitle="Sin productos"
-        emptyDescription="No hay productos que coincidan con los filtros."
+        emptyTitle={t('vacioSinProductos')}
+        emptyDescription={t('vacioSinProductosFiltros')}
       />
 
       {dialogoProducto !== null && (
@@ -246,8 +250,10 @@ function ListadoProductos({ puedeEditar }: { puedeEditar: boolean }) {
 
       {productoAEliminar && (
         <DialogoEliminar
-          titulo="Eliminar producto"
-          descripcion={`¿Eliminar "${productoAEliminar.nombre}"? No se puede deshacer.`}
+          titulo={t('confirmacionEliminarProducto')}
+          descripcion={t('confirmacionEliminarProductoDescripcion', {
+            nombre: productoAEliminar.nombre,
+          })}
           error={errorEliminar}
           pendiente={eliminar.isPending}
           onCerrar={() => setProductoAEliminar(null)}
@@ -255,11 +261,11 @@ function ListadoProductos({ puedeEditar }: { puedeEditar: boolean }) {
             setErrorEliminar(null)
             eliminar.mutate(productoAEliminar.id, {
               onSuccess: () => {
-                toast.success('Producto eliminado')
+                toast.success(t('toastProductoEliminado'))
                 setProductoAEliminar(null)
               },
               onError: (fallo) =>
-                setErrorEliminar(mensajeDeError(fallo, 'eliminar')),
+                setErrorEliminar(mensajeDeError(fallo, 'eliminar', t, tComun)),
             })
           }}
         />
@@ -271,6 +277,8 @@ function ListadoProductos({ puedeEditar }: { puedeEditar: boolean }) {
 // ------------------------------------------------------------ categorías
 
 function ListadoCategorias({ puedeEditar }: { puedeEditar: boolean }) {
+  const { t } = useTranslation('productos')
+  const { t: tComun } = useTranslation('comun')
   const [dialogo, setDialogo] = useState<
     { categoria: CategoriaProductoApi } | 'crear' | null
   >(null)
@@ -283,7 +291,7 @@ function ListadoCategorias({ puedeEditar }: { puedeEditar: boolean }) {
   const columnas: Column<CategoriaProductoApi>[] = [
     {
       key: 'nombre',
-      header: 'Categoría',
+      header: t('columnaCategoria'),
       cell: (categoria) => (
         <span className="font-medium">{categoria.nombre}</span>
       ),
@@ -303,12 +311,12 @@ function ListadoCategorias({ puedeEditar }: { puedeEditar: boolean }) {
                     onClick={() => setDialogo({ categoria })}
                   >
                     <PencilIcon className="size-4" />
-                    Editar
+                    {t('accionEditar')}
                   </Button>
                 }
                 acciones={[
                   {
-                    etiqueta: 'Eliminar',
+                    etiqueta: t('accionEliminar'),
                     icono: <TrashIcon className="size-4" />,
                     destructiva: true,
                     onSelect: () => {
@@ -330,7 +338,7 @@ function ListadoCategorias({ puedeEditar }: { puedeEditar: boolean }) {
         {puedeEditar && (
           <Button onClick={() => setDialogo('crear')}>
             <PlusIcon className="size-4" />
-            Nueva categoría
+            {t('accionNuevaCategoria')}
           </Button>
         )}
       </div>
@@ -339,11 +347,11 @@ function ListadoCategorias({ puedeEditar }: { puedeEditar: boolean }) {
         columns={columnas}
         data={data ?? []}
         isLoading={isLoading}
-        error={error ? mensajeDeError(error, 'catalogo') : null}
+        error={error ? mensajeDeError(error, 'catalogo', t, tComun) : null}
         onRetry={() => void refetch()}
         getRowId={(categoria) => categoria.id}
-        emptyTitle="Sin categorías"
-        emptyDescription="Crea una categoría para agrupar productos."
+        emptyTitle={t('vacioSinCategorias')}
+        emptyDescription={t('vacioSinCategoriasDescripcion')}
       />
 
       {dialogo !== null && (
@@ -355,8 +363,10 @@ function ListadoCategorias({ puedeEditar }: { puedeEditar: boolean }) {
 
       {aEliminar && (
         <DialogoEliminar
-          titulo="Eliminar categoría"
-          descripcion={`¿Eliminar "${aEliminar.nombre}"? Solo se puede si no tiene productos.`}
+          titulo={t('confirmacionEliminarCategoria')}
+          descripcion={t('confirmacionEliminarCategoriaDescripcion', {
+            nombre: aEliminar.nombre,
+          })}
           error={errorEliminar}
           pendiente={eliminar.isPending}
           onCerrar={() => setAEliminar(null)}
@@ -364,11 +374,11 @@ function ListadoCategorias({ puedeEditar }: { puedeEditar: boolean }) {
             setErrorEliminar(null)
             eliminar.mutate(aEliminar.id, {
               onSuccess: () => {
-                toast.success('Categoría eliminada')
+                toast.success(t('toastCategoriaEliminada'))
                 setAEliminar(null)
               },
               onError: (fallo) =>
-                setErrorEliminar(mensajeDeError(fallo, 'eliminar')),
+                setErrorEliminar(mensajeDeError(fallo, 'eliminar', t, tComun)),
             })
           }}
         />
@@ -380,6 +390,8 @@ function ListadoCategorias({ puedeEditar }: { puedeEditar: boolean }) {
 // -------------------------------------------------------------- variantes
 
 function ListadoVariantes({ puedeEditar }: { puedeEditar: boolean }) {
+  const { t } = useTranslation('productos')
+  const { t: tComun } = useTranslation('comun')
   const [dialogo, setDialogo] = useState<
     { variante: VarianteApi } | 'crear' | null
   >(null)
@@ -392,7 +404,7 @@ function ListadoVariantes({ puedeEditar }: { puedeEditar: boolean }) {
   const columnas: Column<VarianteApi>[] = [
     {
       key: 'nombre',
-      header: 'Variante',
+      header: t('columnaVariante'),
       cell: (variante) => (
         <span className="font-medium">{variante.nombre}</span>
       ),
@@ -406,7 +418,7 @@ function ListadoVariantes({ puedeEditar }: { puedeEditar: boolean }) {
             cell: (variante: VarianteApi) =>
               esVarianteBase(variante.nombre) ? (
                 <span className="text-xs text-muted-foreground">
-                  Variante base
+                  {t('varianteBase')}
                 </span>
               ) : (
                 <AccionesFila
@@ -417,12 +429,12 @@ function ListadoVariantes({ puedeEditar }: { puedeEditar: boolean }) {
                       onClick={() => setDialogo({ variante })}
                     >
                       <PencilIcon className="size-4" />
-                      Editar
+                      {t('accionEditar')}
                     </Button>
                   }
                   acciones={[
                     {
-                      etiqueta: 'Eliminar',
+                      etiqueta: t('accionEliminar'),
                       icono: <TrashIcon className="size-4" />,
                       destructiva: true,
                       onSelect: () => {
@@ -444,7 +456,7 @@ function ListadoVariantes({ puedeEditar }: { puedeEditar: boolean }) {
         {puedeEditar && (
           <Button onClick={() => setDialogo('crear')}>
             <PlusIcon className="size-4" />
-            Nueva variante
+            {t('accionNuevaVariante')}
           </Button>
         )}
       </div>
@@ -453,11 +465,11 @@ function ListadoVariantes({ puedeEditar }: { puedeEditar: boolean }) {
         columns={columnas}
         data={data ?? []}
         isLoading={isLoading}
-        error={error ? mensajeDeError(error, 'catalogo') : null}
+        error={error ? mensajeDeError(error, 'catalogo', t, tComun) : null}
         onRetry={() => void refetch()}
         getRowId={(variante) => variante.id}
-        emptyTitle="Sin variantes"
-        emptyDescription="Crea variantes (tamaño, presentación) para los productos."
+        emptyTitle={t('vacioSinVariantes')}
+        emptyDescription={t('vacioSinVariantesDescripcion')}
       />
 
       {dialogo !== null && (
@@ -469,8 +481,10 @@ function ListadoVariantes({ puedeEditar }: { puedeEditar: boolean }) {
 
       {aEliminar && (
         <DialogoEliminar
-          titulo="Eliminar variante"
-          descripcion={`¿Eliminar "${aEliminar.nombre}"? Solo se puede si no tiene precios.`}
+          titulo={t('confirmacionEliminarVariante')}
+          descripcion={t('confirmacionEliminarVarianteDescripcion', {
+            nombre: aEliminar.nombre,
+          })}
           error={errorEliminar}
           pendiente={eliminar.isPending}
           onCerrar={() => setAEliminar(null)}
@@ -478,11 +492,11 @@ function ListadoVariantes({ puedeEditar }: { puedeEditar: boolean }) {
             setErrorEliminar(null)
             eliminar.mutate(aEliminar.id, {
               onSuccess: () => {
-                toast.success('Variante eliminada')
+                toast.success(t('toastVarianteEliminada'))
                 setAEliminar(null)
               },
               onError: (fallo) =>
-                setErrorEliminar(mensajeDeError(fallo, 'eliminar')),
+                setErrorEliminar(mensajeDeError(fallo, 'eliminar', t, tComun)),
             })
           }}
         />
@@ -492,15 +506,16 @@ function ListadoVariantes({ puedeEditar }: { puedeEditar: boolean }) {
 }
 
 export function CatalogoSeccion() {
+  const { t } = useTranslation('productos')
   const { permisos } = useAuth()
   const puedeEditar = tienePermiso(permisos, 'productos.catalogo.editar')
 
   return (
     <Tabs defaultValue="productos" className="space-y-4">
       <TabsList>
-        <TabsTrigger value="productos">Productos</TabsTrigger>
-        <TabsTrigger value="categorias">Categorías</TabsTrigger>
-        <TabsTrigger value="variantes">Variantes</TabsTrigger>
+        <TabsTrigger value="productos">{t('pestanaProductos')}</TabsTrigger>
+        <TabsTrigger value="categorias">{t('pestanaCategorias')}</TabsTrigger>
+        <TabsTrigger value="variantes">{t('pestanaVariantes')}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="productos">

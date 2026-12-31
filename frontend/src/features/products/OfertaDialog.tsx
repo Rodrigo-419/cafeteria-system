@@ -2,6 +2,7 @@
 // sucursal. Un UpsertOfertaDto solo admite precio y estado: producto y variante
 // forman parte de la ruta y no se editan después de creada la oferta.
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,8 @@ export function OfertaDialog({
   oferta,
   onClose,
 }: OfertaDialogProps) {
+  const { t } = useTranslation('productos')
+  const { t: tComun } = useTranslation('comun')
   const esEdicion = oferta != null
   const [productoId, setProductoId] = useState(oferta?.productoId ?? '')
   const [varianteId, setVarianteId] = useState(oferta?.varianteId ?? '')
@@ -53,7 +56,7 @@ export function OfertaDialog({
   const variantes = useVariantes()
   const guardar = useActualizarOferta()
 
-  const resultado = validarPrecio(precioTexto)
+  const resultado = validarPrecio(precioTexto, t)
   const valido =
     resultado.valido && productoId !== '' && varianteId !== ''
 
@@ -71,10 +74,10 @@ export function OfertaDialog({
       },
       {
         onSuccess: () => {
-          toast.success(esEdicion ? 'Precio actualizado' : 'Producto añadido a la carta')
+          toast.success(t(esEdicion ? 'toastPrecioActualizado' : 'toastProductoAnadidoCarta'))
           onClose()
         },
-        onError: (fallo) => setError(mensajeDeError(fallo, 'precio')),
+        onError: (fallo) => setError(mensajeDeError(fallo, 'precio', t, tComun)),
       },
     )
   }
@@ -84,12 +87,10 @@ export function OfertaDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {esEdicion ? 'Editar precio' : 'Añadir a la carta'}
+            {t(esEdicion ? 'tituloEditarPrecio' : 'tituloAnadirCarta')}
           </DialogTitle>
           <DialogDescription>
-            {esEdicion
-              ? 'Actualiza el precio y el estado de esta variante en la sucursal.'
-              : 'Fija el precio inicial de una variante de producto en la sucursal.'}
+            {t(esEdicion ? 'descripcionEditarPrecio' : 'descripcionAnadirCarta')}
           </DialogDescription>
         </DialogHeader>
 
@@ -110,10 +111,10 @@ export function OfertaDialog({
           ) : (
             <>
               <div className="space-y-2">
-                <Label htmlFor="oferta-producto">Producto</Label>
+                <Label htmlFor="oferta-producto">{t('columnaProducto')}</Label>
                 <Select value={productoId} onValueChange={setProductoId}>
                   <SelectTrigger id="oferta-producto">
-                    <SelectValue placeholder="Selecciona un producto" />
+                    <SelectValue placeholder={t('placeholderSeleccionaProducto')} />
                   </SelectTrigger>
                   <SelectContent>
                     {(productos.data?.data ?? []).map((producto) => (
@@ -126,10 +127,10 @@ export function OfertaDialog({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="oferta-variante">Variante</Label>
+                <Label htmlFor="oferta-variante">{t('columnaVariante')}</Label>
                 <Select value={varianteId} onValueChange={setVarianteId}>
                   <SelectTrigger id="oferta-variante">
-                    <SelectValue placeholder="Selecciona una variante" />
+                    <SelectValue placeholder={t('placeholderSeleccionaVariante')} />
                   </SelectTrigger>
                   <SelectContent>
                     {(variantes.data ?? []).map((variante) => (
@@ -145,7 +146,7 @@ export function OfertaDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="oferta-precio">Precio (S/)</Label>
+              <Label htmlFor="oferta-precio">{t('precioSoles')}</Label>
               <Input
                 id="oferta-precio"
                 inputMode="decimal"
@@ -157,12 +158,12 @@ export function OfertaDialog({
                 <p className="text-xs text-destructive">{resultado.mensaje}</p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Entre {PRECIO_MINIMO} y {PRECIO_MAXIMO}.
+                  {t('ayudaRangoPrecio', { min: PRECIO_MINIMO, max: PRECIO_MAXIMO })}
                 </p>
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="oferta-estado">Estado</Label>
+              <Label htmlFor="oferta-estado">{tComun('estado')}</Label>
               <Select
                 value={estado}
                 onValueChange={(valor) => setEstado(valor as EstadoOferta)}
@@ -172,10 +173,10 @@ export function OfertaDialog({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="activo">
-                    {ETIQUETA_OFERTA.activo}
+                    {t(ETIQUETA_OFERTA.activo)}
                   </SelectItem>
                   <SelectItem value="inactivo">
-                    {ETIQUETA_OFERTA.inactivo}
+                    {t(ETIQUETA_OFERTA.inactivo)}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -184,7 +185,7 @@ export function OfertaDialog({
 
           {error && (
             <Alert variant="destructive">
-              <AlertTitle>No se pudo guardar el precio</AlertTitle>
+              <AlertTitle>{t('alertaNoSePudoGuardarPrecio')}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -196,14 +197,14 @@ export function OfertaDialog({
               onClick={onClose}
               disabled={guardar.isPending}
             >
-              Cancelar
+              {tComun('botonCancelar')}
             </Button>
             <Button type="submit" disabled={!valido || guardar.isPending}>
               {guardar.isPending
-                ? 'Guardando…'
+                ? t('guardando')
                 : esEdicion
-                  ? 'Guardar precio'
-                  : 'Añadir'}
+                  ? t('guardarPrecio')
+                  : t('accionAnadir')}
             </Button>
           </DialogFooter>
         </form>

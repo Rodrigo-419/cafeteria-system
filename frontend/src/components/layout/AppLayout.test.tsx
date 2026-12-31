@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AppLayout } from './AppLayout'
 import { iniciarSesionDePrueba, renderConProveedores } from '@/test/render'
 import {
@@ -9,6 +9,7 @@ import {
   PERMISOS_GERENTE,
   usuarioDePrueba,
 } from '@/test/handlers'
+import i18n from '@/i18n'
 
 function renderLayout(
   ruta: string,
@@ -175,5 +176,31 @@ describe('AppLayout: subnavegación del grupo', () => {
     expect(
       within(subnav).getByRole('link', { name: 'Calendario por horas' }),
     ).toHaveAttribute('aria-current', 'page')
+  })
+})
+
+
+describe('AppLayout: selector de idioma', () => {
+  afterEach(async () => {
+    vi.unstubAllEnvs()
+    await i18n.changeLanguage('es')
+  })
+
+  it('muestra el código ES en español y EN en inglés', async () => {
+    vi.stubEnv('VITE_SELECTOR_IDIOMA', 'true')
+
+    renderLayout('/', PERMISOS_ADMIN, {
+      nombre: 'Administrador',
+      rol: 'Admin',
+      sucursalId: null,
+    })
+
+    const disparador = await screen.findByRole('combobox', {
+      name: 'Seleccionar idioma',
+    })
+    expect(disparador).toHaveTextContent('ES')
+
+    await i18n.changeLanguage('en')
+    expect(disparador).toHaveTextContent('EN')
   })
 })

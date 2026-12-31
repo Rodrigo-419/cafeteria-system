@@ -3,6 +3,7 @@ import authEn from './locales/en/auth.json'
 import comunEn from './locales/en/comun.json'
 import exportacionesEn from './locales/en/exportaciones.json'
 import inventarioEn from './locales/en/inventario.json'
+import productosEn from './locales/en/productos.json'
 import layoutEn from './locales/en/layout.json'
 import menuEn from './locales/en/menu.json'
 import panelEn from './locales/en/panel.json'
@@ -11,6 +12,7 @@ import authEs from './locales/es/auth.json'
 import comunEs from './locales/es/comun.json'
 import exportacionesEs from './locales/es/exportaciones.json'
 import inventarioEs from './locales/es/inventario.json'
+import productosEs from './locales/es/productos.json'
 import layoutEs from './locales/es/layout.json'
 import menuEs from './locales/es/menu.json'
 import panelEs from './locales/es/panel.json'
@@ -46,6 +48,7 @@ const pares = [
   ['ventas', ventasEs, ventasEn],
   ['exportaciones', exportacionesEs, exportacionesEn],
   ['inventario', inventarioEs, inventarioEn],
+  ['productos', productosEs, productosEn],
 ] as const
 
 for (const [espacio, es, en] of pares) {

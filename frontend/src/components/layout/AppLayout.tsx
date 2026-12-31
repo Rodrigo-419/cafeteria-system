@@ -122,14 +122,14 @@ export function AppLayout() {
       <div className="flex min-h-screen">
         <div className="hidden md:flex">{Sidebar}</div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 items-center justify-between border-b bg-card px-4">
-            <div className="flex items-center gap-2">
+          <header className="flex h-14 items-center justify-between gap-2 border-b bg-card px-2 sm:px-4">
+            <div className="flex min-w-0 items-center gap-1 sm:gap-2">
               <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="md:hidden"
+                    className="shrink-0 md:hidden"
                     aria-label={t('abrirMenu')}
                   >
                     <MenuIcon className="size-5" />
@@ -148,20 +148,22 @@ export function AppLayout() {
                   />
                 </SheetContent>
               </Sheet>
-              <span className="text-sm text-muted-foreground">
+              <span className="truncate text-sm text-muted-foreground">
                 {t('cafeteria')}
               </span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-1 sm:gap-2">
               <SelectorIdioma />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="gap-2">
-                    <span className="max-w-40 truncate">
+                  <Button variant="ghost" size="sm" className="min-w-0 gap-1 px-2 sm:gap-2 sm:px-3">
+                    <span className="max-w-20 truncate sm:max-w-40">
                       {usuario?.nombre ?? t('usuario')}
                     </span>
                     {usuario?.rol && (
-                      <Badge variant="secondary">{usuario.rol}</Badge>
+                      <Badge variant="secondary" className="shrink-0">
+                        {usuario.rol}
+                      </Badge>
                     )}
                   </Button>
                 </DropdownMenuTrigger>

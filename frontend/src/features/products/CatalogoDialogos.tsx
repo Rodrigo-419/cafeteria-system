@@ -5,6 +5,7 @@
 // La validación aquí es una ayuda: el backend sigue siendo la autoridad y sus
 // errores (400/409) se muestran tal cual con `mensajeDeError`.
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -58,13 +59,15 @@ function BotonesFormulario({
   onCancelar: () => void
   textoGuardar: string
 }) {
+  const { t } = useTranslation('productos')
+  const { t: tComun } = useTranslation('comun')
   return (
     <DialogFooter>
       <Button variant="outline" onClick={onCancelar} disabled={pendiente}>
-        Cancelar
+        {tComun('botonCancelar')}
       </Button>
       <Button type="submit" form="form-catalogo" disabled={pendiente}>
-        {pendiente ? 'Guardando…' : textoGuardar}
+        {pendiente ? t('guardando') : textoGuardar}
       </Button>
     </DialogFooter>
   )
@@ -78,6 +81,8 @@ interface ProductoDialogProps {
 }
 
 export function ProductoDialog({ producto, onClose }: ProductoDialogProps) {
+  const { t } = useTranslation('productos')
+  const { t: tComun } = useTranslation('comun')
   const esEdicion = producto != null
   const [nombre, setNombre] = useState(producto?.nombre ?? '')
   const [categoriaId, setCategoriaId] = useState(producto?.categoriaId ?? '')
@@ -91,7 +96,7 @@ export function ProductoDialog({ producto, onClose }: ProductoDialogProps) {
 
   const descripcionLimpia = descripcion.trim()
   const valido =
-    mensajeNombre(nombre, LARGO_NOMBRE_PRODUCTO) === null &&
+    mensajeNombre(nombre, LARGO_NOMBRE_PRODUCTO, t) === null &&
     categoriaId !== '' &&
     descripcionLimpia.length <= LARGO_DESCRIPCION_PRODUCTO
 
@@ -105,11 +110,11 @@ export function ProductoDialog({ producto, onClose }: ProductoDialogProps) {
     }
     const opciones = {
       onSuccess: () => {
-        toast.success(esEdicion ? 'Producto actualizado' : 'Producto creado')
+        toast.success(t(esEdicion ? 'toastProductoActualizado' : 'toastProductoCreado'))
         onClose()
       },
       onError: (fallo: unknown) =>
-        setError(mensajeDeError(fallo, esEdicion ? 'editar' : 'crear')),
+        setError(mensajeDeError(fallo, esEdicion ? 'editar' : 'crear', t, tComun)),
     }
     if (esEdicion && producto) {
       actualizar.mutate({ id: producto.id, entrada }, opciones)
@@ -123,10 +128,10 @@ export function ProductoDialog({ producto, onClose }: ProductoDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {esEdicion ? 'Editar producto' : 'Nuevo producto'}
+            {t(esEdicion ? 'tituloEditarProducto' : 'tituloNuevoProducto')}
           </DialogTitle>
           <DialogDescription>
-            El producto pertenece a una categoría del catálogo global.
+            {t('descripcionProductoCatalogo')}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -138,7 +143,7 @@ export function ProductoDialog({ producto, onClose }: ProductoDialogProps) {
           }}
         >
           <div className="space-y-2">
-            <Label htmlFor="producto-nombre">Nombre</Label>
+            <Label htmlFor="producto-nombre">{t('nombre')}</Label>
             <Input
               id="producto-nombre"
               value={nombre}
@@ -148,10 +153,10 @@ export function ProductoDialog({ producto, onClose }: ProductoDialogProps) {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="producto-categoria">Categoría</Label>
+            <Label htmlFor="producto-categoria">{t('columnaCategoria')}</Label>
             <Select value={categoriaId} onValueChange={setCategoriaId}>
               <SelectTrigger id="producto-categoria">
-                <SelectValue placeholder="Selecciona una categoría" />
+                <SelectValue placeholder={t('placeholderSeleccionaCategoria')} />
               </SelectTrigger>
               <SelectContent>
                 {(categorias.data ?? []).map((categoria) => (
@@ -163,14 +168,14 @@ export function ProductoDialog({ producto, onClose }: ProductoDialogProps) {
             </Select>
             {categorias.data?.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                Crea primero una categoría.
+                {t('ayudaCreaCategoriaPrimero')}
               </p>
             )}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="producto-descripcion">
-              Descripción (opcional)
+              {t('descripcionOpcional')}
             </Label>
             <Textarea
               id="producto-descripcion"
@@ -185,7 +190,7 @@ export function ProductoDialog({ producto, onClose }: ProductoDialogProps) {
 
           {error && (
             <Alert variant="destructive">
-              <AlertTitle>No se pudo guardar</AlertTitle>
+              <AlertTitle>{t('alertaNoSePudoGuardar')}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -193,7 +198,7 @@ export function ProductoDialog({ producto, onClose }: ProductoDialogProps) {
         <BotonesFormulario
           pendiente={pendiente}
           onCancelar={onClose}
-          textoGuardar={esEdicion ? 'Guardar cambios' : 'Crear producto'}
+          textoGuardar={t(esEdicion ? 'guardarCambios' : 'crearProducto')}
         />
       </DialogContent>
     </Dialog>
@@ -211,6 +216,8 @@ export function CategoriaDialog({
   categoria,
   onClose,
 }: CategoriaDialogProps) {
+  const { t } = useTranslation('productos')
+  const { t: tComun } = useTranslation('comun')
   const esEdicion = categoria != null
   const [nombre, setNombre] = useState(categoria?.nombre ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -218,18 +225,18 @@ export function CategoriaDialog({
   const crear = useCrearCategoria()
   const actualizar = useActualizarCategoria()
   const pendiente = crear.isPending || actualizar.isPending
-  const valido = mensajeNombre(nombre, LARGO_NOMBRE_CATEGORIA) === null
+  const valido = mensajeNombre(nombre, LARGO_NOMBRE_CATEGORIA, t) === null
 
   function guardar() {
     if (!valido) return
     setError(null)
     const opciones = {
       onSuccess: () => {
-        toast.success(esEdicion ? 'Categoría actualizada' : 'Categoría creada')
+        toast.success(t(esEdicion ? 'toastCategoriaActualizada' : 'toastCategoriaCreada'))
         onClose()
       },
       onError: (fallo: unknown) =>
-        setError(mensajeDeError(fallo, esEdicion ? 'editar' : 'crear')),
+        setError(mensajeDeError(fallo, esEdicion ? 'editar' : 'crear', t, tComun)),
     }
     if (esEdicion && categoria) {
       actualizar.mutate({ id: categoria.id, nombre: nombre.trim() }, opciones)
@@ -243,10 +250,10 @@ export function CategoriaDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {esEdicion ? 'Editar categoría' : 'Nueva categoría'}
+            {t(esEdicion ? 'tituloEditarCategoria' : 'tituloNuevaCategoria')}
           </DialogTitle>
           <DialogDescription>
-            Las categorías agrupan los productos del catálogo.
+            {t('descripcionCategoriaCatalogo')}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -258,7 +265,7 @@ export function CategoriaDialog({
           }}
         >
           <div className="space-y-2">
-            <Label htmlFor="categoria-nombre">Nombre</Label>
+            <Label htmlFor="categoria-nombre">{t('nombre')}</Label>
             <Input
               id="categoria-nombre"
               value={nombre}
@@ -268,7 +275,7 @@ export function CategoriaDialog({
           </div>
           {error && (
             <Alert variant="destructive">
-              <AlertTitle>No se pudo guardar</AlertTitle>
+              <AlertTitle>{t('alertaNoSePudoGuardar')}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -276,7 +283,7 @@ export function CategoriaDialog({
         <BotonesFormulario
           pendiente={pendiente}
           onCancelar={onClose}
-          textoGuardar={esEdicion ? 'Guardar cambios' : 'Crear categoría'}
+          textoGuardar={t(esEdicion ? 'guardarCambios' : 'crearCategoria')}
         />
       </DialogContent>
     </Dialog>
@@ -291,6 +298,8 @@ interface VarianteDialogProps {
 }
 
 export function VarianteDialog({ variante, onClose }: VarianteDialogProps) {
+  const { t } = useTranslation('productos')
+  const { t: tComun } = useTranslation('comun')
   const esEdicion = variante != null
   const [nombre, setNombre] = useState(variante?.nombre ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -298,18 +307,18 @@ export function VarianteDialog({ variante, onClose }: VarianteDialogProps) {
   const crear = useCrearVariante()
   const actualizar = useActualizarVariante()
   const pendiente = crear.isPending || actualizar.isPending
-  const valido = mensajeNombre(nombre, LARGO_NOMBRE_VARIANTE) === null
+  const valido = mensajeNombre(nombre, LARGO_NOMBRE_VARIANTE, t) === null
 
   function guardar() {
     if (!valido) return
     setError(null)
     const opciones = {
       onSuccess: () => {
-        toast.success(esEdicion ? 'Variante actualizada' : 'Variante creada')
+        toast.success(t(esEdicion ? 'toastVarianteActualizada' : 'toastVarianteCreada'))
         onClose()
       },
       onError: (fallo: unknown) =>
-        setError(mensajeDeError(fallo, esEdicion ? 'editar' : 'crear')),
+        setError(mensajeDeError(fallo, esEdicion ? 'editar' : 'crear', t, tComun)),
     }
     if (esEdicion && variante) {
       actualizar.mutate({ id: variante.id, nombre: nombre.trim() }, opciones)
@@ -323,10 +332,10 @@ export function VarianteDialog({ variante, onClose }: VarianteDialogProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {esEdicion ? 'Editar variante' : 'Nueva variante'}
+            {t(esEdicion ? 'tituloEditarVariante' : 'tituloNuevaVariante')}
           </DialogTitle>
           <DialogDescription>
-            Las variantes (tamaño, presentación) se combinan con cada producto.
+            {t('descripcionVarianteCatalogo')}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -338,7 +347,7 @@ export function VarianteDialog({ variante, onClose }: VarianteDialogProps) {
           }}
         >
           <div className="space-y-2">
-            <Label htmlFor="variante-nombre">Nombre</Label>
+            <Label htmlFor="variante-nombre">{t('nombre')}</Label>
             <Input
               id="variante-nombre"
               value={nombre}
@@ -348,7 +357,7 @@ export function VarianteDialog({ variante, onClose }: VarianteDialogProps) {
           </div>
           {error && (
             <Alert variant="destructive">
-              <AlertTitle>No se pudo guardar</AlertTitle>
+              <AlertTitle>{t('alertaNoSePudoGuardar')}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -356,7 +365,7 @@ export function VarianteDialog({ variante, onClose }: VarianteDialogProps) {
         <BotonesFormulario
           pendiente={pendiente}
           onCancelar={onClose}
-          textoGuardar={esEdicion ? 'Guardar cambios' : 'Crear variante'}
+          textoGuardar={t(esEdicion ? 'guardarCambios' : 'crearVariante')}
         />
       </DialogContent>
     </Dialog>

@@ -5,6 +5,7 @@
 // - Gerente: gestiona precios de su propia sucursal (`productos.precio.editar`).
 // - Admin: puede consultar cualquier sucursal, pero no editar precios.
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PencilIcon, PlusIcon } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import {
@@ -32,6 +33,8 @@ import type { CartaOferta, EstadoOferta } from '@/types/api'
 type FiltroEstado = EstadoOferta | 'todas'
 
 export function CartaSeccion() {
+  const { t } = useTranslation('productos')
+  const { t: tComun } = useTranslation('comun')
   const { usuario, permisos } = useAuth()
   const esAdmin = usuario?.rol === 'Admin'
   const puedeEditarPrecio = tienePermiso(permisos, 'productos.precio.editar')
@@ -57,31 +60,31 @@ export function CartaSeccion() {
     () => [
       {
         key: 'producto',
-        header: 'Producto',
+        header: t('columnaProducto'),
         cell: (fila) => (
           <span className="font-medium">{fila.producto.nombre}</span>
         ),
       },
       {
         key: 'categoria',
-        header: 'Categoría',
+        header: t('columnaCategoria'),
         cell: (fila) => fila.producto.categoria.nombre,
       },
       {
         key: 'variante',
-        header: 'Variante',
+        header: t('columnaVariante'),
         cell: (fila) => fila.variante.nombre,
       },
       {
         key: 'precio',
-        header: 'Precio',
+        header: t('columnaPrecio'),
         cell: (fila) => (
           <MoneyText amountCents={precioEnCentimos(fila.precio)} />
         ),
       },
       {
         key: 'estado',
-        header: 'Estado',
+        header: tComun('estado'),
         cell: (fila) => <EstadoOfertaBadge estado={fila.estado} />,
       },
       ...(puedeEditarPrecio
@@ -99,7 +102,7 @@ export function CartaSeccion() {
                       onClick={() => setDialogo({ oferta: fila })}
                     >
                       <PencilIcon className="size-4" />
-                      Editar precio
+                      {t('accionEditarPrecio')}
                     </Button>
                   }
                 />
@@ -108,7 +111,7 @@ export function CartaSeccion() {
           ]
         : []),
     ],
-    [puedeEditarPrecio],
+    [puedeEditarPrecio, t, tComun],
   )
 
   return (
@@ -117,10 +120,10 @@ export function CartaSeccion() {
         filtrosVisibles={
           esAdmin ? (
             <div className="space-y-2">
-              <Label htmlFor="carta-sucursal">Sucursal</Label>
+              <Label htmlFor="carta-sucursal">{tComun('sucursal')}</Label>
               <Select value={sucursalAdmin} onValueChange={setSucursalAdmin}>
                 <SelectTrigger id="carta-sucursal">
-                  <SelectValue placeholder="Selecciona una sucursal" />
+                  <SelectValue placeholder={t('placeholderSeleccionaSucursal')} />
                 </SelectTrigger>
                 <SelectContent>
                   {(sucursales.data ?? []).map((sucursal) => (
@@ -136,7 +139,7 @@ export function CartaSeccion() {
         filtros={
           mostrarFiltroEstado ? (
             <div className="space-y-2">
-              <Label htmlFor="carta-estado">Estado</Label>
+              <Label htmlFor="carta-estado">{tComun('estado')}</Label>
               <Select
                 value={estado}
                 onValueChange={(valor) => setEstado(valor as FiltroEstado)}
@@ -145,9 +148,9 @@ export function CartaSeccion() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="todas">Todos</SelectItem>
-                  <SelectItem value="activo">Activos</SelectItem>
-                  <SelectItem value="inactivo">Inactivos</SelectItem>
+                  <SelectItem value="todas">{t('filtroTodos')}</SelectItem>
+                  <SelectItem value="activo">{t('filtroActivos')}</SelectItem>
+                  <SelectItem value="inactivo">{t('filtroInactivos')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -158,7 +161,7 @@ export function CartaSeccion() {
           puedeEditarPrecio && sucursalId ? (
             <Button onClick={() => setDialogo('crear')}>
               <PlusIcon className="size-4" />
-              Añadir a la carta
+              {t('accionAnadirCarta')}
             </Button>
           ) : undefined
         }
@@ -166,19 +169,19 @@ export function CartaSeccion() {
 
       {sucursalId === null ? (
         <EmptyState
-          title="Selecciona una sucursal"
-          description="Elige una sucursal para consultar su carta de precios."
+          title={t('vacioSeleccionaSucursalTitulo')}
+          description={t('vacioSeleccionaSucursalDescripcion')}
         />
       ) : (
         <DataTable
           columns={columnas}
           data={data ?? []}
           isLoading={isLoading}
-          error={error ? mensajeDeError(error, 'carta') : null}
+          error={error ? mensajeDeError(error, 'carta', t, tComun) : null}
           onRetry={() => void refetch()}
           getRowId={(fila) => fila.id}
-          emptyTitle="Sin precios en la carta"
-          emptyDescription="Esta sucursal todavía no tiene productos con precio."
+          emptyTitle={t('vacioSinPreciosCarta')}
+          emptyDescription={t('vacioSinPreciosCartaDescripcion')}
         />
       )}
 

@@ -3,6 +3,7 @@ import type auth from './locales/es/auth.json'
 import type comun from './locales/es/comun.json'
 import type exportaciones from './locales/es/exportaciones.json'
 import type inventario from './locales/es/inventario.json'
+import type productos from './locales/es/productos.json'
 import type layout from './locales/es/layout.json'
 import type menu from './locales/es/menu.json'
 import type panel from './locales/es/panel.json'
@@ -25,6 +26,7 @@ declare module 'i18next' {
       ventas: typeof ventas
       exportaciones: typeof exportaciones
       inventario: typeof inventario
+      productos: typeof productos
     }
   }
 }
@@ -41,3 +43,6 @@ export type ClaveExportaciones = keyof typeof exportaciones
 
 /** Claves del módulo de inventario. */
 export type ClaveInventario = keyof typeof inventario
+
+/** Claves del módulo de productos. */
+export type ClaveProductos = keyof typeof productos
